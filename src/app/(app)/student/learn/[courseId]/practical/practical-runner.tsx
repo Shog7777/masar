@@ -242,7 +242,7 @@ function AssistantPanel({ task, code, lastError }: { task: Task; code: string; l
           <div key={i} dir="auto" className={cn("max-w-[92%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed",
             m.role === "user" ? "mr-auto rounded-bl-md bg-primary text-white dark:text-[#0a0e23]" : "rounded-br-md bg-surface-2 text-ink")}>
             {m.offline && <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-warn"><Lightbulb className="size-3" /> تلميح جاهز</div>}
-            {m.text}
+            <p dir="auto">{m.text}</p>
           </div>
         ))}
         {loading && <div className="flex items-center gap-2 text-[12px] text-muted"><Loader2 className="size-3.5 animate-spin" /> يفكّر…</div>}
