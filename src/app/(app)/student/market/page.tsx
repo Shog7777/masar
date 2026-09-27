@@ -3,7 +3,7 @@ import { Users, User, Clock, ShieldAlert } from "lucide-react";
 import { Card, Badge, Ring, PageHeader, SkillChip, matchTone } from "@/components/ui";
 import { matches } from "@/lib/sara";
 import { SKILLS } from "@/lib/data";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc } from "@/lib/utils";
 
 const FILTERS = [
   { id: "all", label: "كل المشاريع" },
@@ -52,7 +52,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
                     {best.fit.eligible ? <Badge tone="evidence">مؤهلة</Badge> : <Badge tone="warn">غير مؤهلة بعد</Badge>}
                   </div>
                   <div className="mt-0.5 font-semibold text-ink">{best.role.name}</div>
-                  {!best.fit.eligible && <div className="mt-1 text-warn">ينقص: {best.fit.blockers.map((b) => `${b.name} (${b.level}% من ${b.min}%)`).join("، ")}</div>}
+                  {!best.fit.eligible && <div className="mt-1 text-warn">ينقص: {best.fit.blockers.map((b) => `${b.name} (${pc(b.level)} من ${pc(b.min)})`).join("، ")}</div>}
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-4 text-[13px]">
                   <span className="num text-[16px] font-bold text-earn">{sar(p.budget * best.role.share)}</span>

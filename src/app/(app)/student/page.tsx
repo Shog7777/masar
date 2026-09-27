@@ -6,7 +6,7 @@ import { JourneyRail } from "@/components/journey";
 import { skills, levels, readiness, matches, eligibleRoles, earnings, recentEvidence, PREV_LEVELS, SARA } from "@/lib/sara";
 import { trackReadiness, eligibleRoleCount, TYPE_SHORT } from "@/lib/scoring";
 import { PROJECTS, PAYOUTS } from "@/lib/data";
-import { formatDate, sar, daysAgo } from "@/lib/utils";
+import { formatDate, sar, daysAgo, pc, sg } from "@/lib/utils";
 
 export default function StudentDashboard() {
   const blocker = readiness.blockers[0];
@@ -40,7 +40,7 @@ export default function StudentDashboard() {
               <h2 className="mt-3 text-xl font-bold text-ink">ابدئي وحدة «SQL للمحللين» ثم تحدي <span className="ltr">JOIN</span></h2>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
                 <span className="ltr">SQL</span> هي المهارة الحاسمة الوحيدة تحت الحد الأدنى في مسارك
-                (<span className="num">{blocker?.level}%</span> من <span className="num">{blocker?.min}%</span> المطلوبة)، ودليلها حتى الآن محدود.
+                (<span className="num">{pc(blocker?.level)}</span> من <span className="num">{pc(blocker?.min)}</span> المطلوبة)، ودليلها حتى الآن محدود.
                 التحدي يُنفَّذ في بيئة التقييم الآمنة، وقد يضيف دليلًا جديدًا — يتحدد مستواكِ بعد التقييم.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
@@ -54,11 +54,11 @@ export default function StudentDashboard() {
             </div>
             <div className="rounded-2xl border border-line bg-surface/70 p-4 backdrop-blur">
               <div className="mb-3 flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-ink">إذا وصلت <span className="ltr">SQL</span> إلى <span className="num">{blocker?.min}%</span></span>
+                <span className="text-[13px] font-semibold text-ink">إذا وصلت <span className="ltr">SQL</span> إلى <span className="num">{pc(blocker?.min)}</span></span>
                 <Badge tone="info">نتيجة سيناريو</Badge>
               </div>
               <dl className="space-y-3 text-[13px]">
-                <div className="flex items-center justify-between"><dt className="text-muted">الجاهزية للمسار</dt><dd className="num font-semibold text-ink">{readiness.score}% ← <span className="text-evidence">{scenarioReadiness.score}%</span></dd></div>
+                <div className="flex items-center justify-between"><dt className="text-muted">الجاهزية للمسار</dt><dd className="num font-semibold text-ink">{pc(readiness.score)} ← <span className="text-evidence">{pc(scenarioReadiness.score)}</span></dd></div>
                 <div className="flex items-center justify-between"><dt className="text-muted">الشروط الأساسية</dt><dd className="num font-semibold text-ink">{readiness.criticalMet}/{readiness.criticalTotal} ← <span className="text-evidence">{scenarioReadiness.criticalMet}/{scenarioReadiness.criticalTotal}</span></dd></div>
                 <div className="flex items-center justify-between"><dt className="text-muted">أدوار مشاريع مؤهلة لها</dt><dd className="num font-semibold text-ink">{eligibleRoles} ← <span className="text-evidence">{scenarioRoles}</span></dd></div>
               </dl>
@@ -81,7 +81,7 @@ export default function StudentDashboard() {
             {skills.filter((s) => s.level - PREV_LEVELS[s.id] > 0).sort((a, b) => (b.level - PREV_LEVELS[b.id]) - (a.level - PREV_LEVELS[a.id])).slice(0, 3).map((s) => (
               <div key={s.id}>
                 <div className="truncate text-[12px] text-muted">{s.name}</div>
-                <div className="num text-[15px] font-bold text-evidence">+{s.level - PREV_LEVELS[s.id]}</div>
+                <div className="num text-[15px] font-bold text-evidence">{sg(`+${s.level - PREV_LEVELS[s.id]}`)}</div>
               </div>
             ))}
           </div>
@@ -93,7 +93,7 @@ export default function StudentDashboard() {
         <Card className="p-5">
           <div className="flex items-center justify-between text-[13px] text-muted">الجاهزية للمسار <Gauge className="size-4 text-faint" /></div>
           <div className="mt-2 flex items-end gap-2">
-            <span className="num text-[26px] font-bold leading-none text-ink">{readiness.score}%</span>
+            <span className="num text-[26px] font-bold leading-none text-ink">{pc(readiness.score)}</span>
             {!readiness.eligible && <Badge tone="warn" className="mb-0.5">شرط أساسي ناقص</Badge>}
           </div>
           <Progress value={readiness.score} className="mt-3" />
@@ -112,7 +112,7 @@ export default function StudentDashboard() {
         <Card className="p-5">
           <div className="flex items-center justify-between text-[13px] text-muted">مشاريع مكتملة <Sparkles className="size-4 text-faint" /></div>
           <div className="num mt-2 text-[26px] font-bold leading-none text-ink">{PAYOUTS.length}</div>
-          <div className="mt-3 text-xs text-muted">متوسط تقييم الشركات <span className="num">{earnings.avgRating.toFixed(1)}</span> من 5 · التسليم في الموعد <span className="num">{SARA.onTime}%</span></div>
+          <div className="mt-3 text-xs text-muted">متوسط تقييم الشركات <span className="num">{earnings.avgRating.toFixed(1)}</span> من 5 · التسليم في الموعد <span className="num">{pc(SARA.onTime)}</span></div>
         </Card>
       </div>
 
@@ -123,7 +123,7 @@ export default function StudentDashboard() {
           <div className="space-y-4 p-5">
             <div className="flex items-center justify-between text-[13px]"><span className="text-muted">دورك</span><span className="font-semibold text-ink">تجهيز وتنظيف البيانات</span></div>
             <div>
-              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted">المرحلة 2 من 3</span><span className="num font-semibold text-ink">55%</span></div>
+              <div className="mb-1.5 flex justify-between text-[13px]"><span className="text-muted">المرحلة 2 من 3</span><span className="num font-semibold text-ink">⁦55%⁩</span></div>
               <Progress value={55} />
             </div>
             <div className="flex items-center justify-between text-[13px]"><span className="text-muted">دفعتك المحجوزة</span><span className="num font-semibold text-earn">{sar(3500 * 0.25)}</span></div>

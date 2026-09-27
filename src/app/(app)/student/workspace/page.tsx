@@ -2,11 +2,11 @@ import { CheckCircle2, Circle, Clock, Lock, FileSpreadsheet, FileText, MessageSq
 import { Card, CardHeader, Badge, Button, PageHeader, Avatar, Progress } from "@/components/ui";
 import { PROJECTS, STUDENTS, PLATFORM_FEE } from "@/lib/data";
 import { formTeam } from "@/lib/scoring";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc } from "@/lib/utils";
 
 const MILESTONES = [
   { t: "فحص البيانات وخطة العمل", share: 0, due: "21 سبتمبر", status: "accepted" as const, note: "قُبلت بعد تعديل واحد" },
-  { t: "ملف البيانات الموحّد ونموذج المؤشرات", share: 0.4, due: "30 سبتمبر", status: "active" as const, note: "قيد التنفيذ · 55%" },
+  { t: "ملف البيانات الموحّد ونموذج المؤشرات", share: 0.4, due: "30 سبتمبر", status: "active" as const, note: "قيد التنفيذ · ⁦55%⁩" },
   { t: "لوحة Power BI والملخص والعرض", share: 0.6, due: "8 أكتوبر", status: "upcoming" as const, note: "تبدأ بعد قبول المرحلة 2" },
 ];
 
@@ -55,7 +55,7 @@ export default function WorkspacePage() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[12px] text-muted">الدفعة تُصرف عند قبول الشركة للمرحلة، بعد خصم عمولة المنصة (<span className="num">{PLATFORM_FEE * 100}%</span>).</p>
+        <p className="mt-3 text-[12px] text-muted">الدفعة تُصرف عند قبول الشركة للمرحلة، بعد خصم عمولة المنصة (<span className="num">{pc(PLATFORM_FEE * 100)}</span>).</p>
       </Card>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">

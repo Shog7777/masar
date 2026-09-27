@@ -5,7 +5,7 @@ import { Card, CardHeader, Badge, Button, Ring, PageHeader, Progress, Avatar, ma
 import { PROJECTS, PLATFORM_FEE } from "@/lib/data";
 import { projectMatch, formTeam } from "@/lib/scoring";
 import { levels } from "@/lib/sara";
-import { formatDate, sar } from "@/lib/utils";
+import { formatDate, sar, pc } from "@/lib/utils";
 
 export function generateStaticParams() {
   return PROJECTS.map((p) => ({ id: p.id }));
@@ -52,9 +52,9 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
                       <span className="flex items-center gap-2 font-medium text-ink">
                         {r.met ? <CheckCircle2 className="size-4 text-evidence" /> : r.belowMin ? <CircleAlert className="size-4 text-warn" /> : <span className="size-4 rounded-full border-2 border-line-strong" />}
                         {r.name}
-                        {r.critical && <Badge tone={r.belowMin ? "warn" : "neutral"}>أساسية · الحد الأدنى <span className="num">{r.min}%</span></Badge>}
+                        {r.critical && <Badge tone={r.belowMin ? "warn" : "neutral"}>أساسية · الحد الأدنى <span className="num">{pc(r.min)}</span></Badge>}
                       </span>
-                      <span className="text-muted"><span className="num font-semibold text-ink">{r.level}%</span> / المستهدف <span className="num">{r.target}%</span> · الوزن <span className="num">{r.weight}%</span></span>
+                      <span className="text-muted"><span className="num font-semibold text-ink">{pc(r.level)}</span> / المستهدف <span className="num">{pc(r.target)}</span> · الوزن <span className="num">{pc(r.weight)}</span></span>
                     </div>
                     <Progress value={r.level} marker={r.target} tone={r.met ? "evidence" : r.belowMin ? "warn" : "primary"} />
                   </div>
@@ -66,7 +66,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
                   <div className="flex flex-wrap gap-2">
                     {m.roles.filter((r) => r.role.id !== best.role.id).map((r) => (
                       <span key={r.role.id} className="flex items-center gap-2 rounded-xl border border-line px-3 py-1.5 text-[12px]">
-                        {r.role.name} <span className="num font-bold text-ink">{r.fit.score}%</span>
+                        {r.role.name} <span className="num font-bold text-ink">{pc(r.fit.score)}</span>
                         {!r.fit.eligible && <span className="text-warn">ينقص {r.fit.blockers.map((b) => b.name).join("، ")}</span>}
                       </span>
                     ))}
@@ -98,7 +98,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
                       <div className="truncate text-[14px] font-semibold text-ink">{pick ? pick.student.name : "لا يوجد مرشح مؤهل"}{pick?.student.id === "sara" && " (أنتِ)"}</div>
                       <div className="text-[12px] text-muted">{role.name}{role.optional && " · اختياري"}</div>
                     </div>
-                    {pick && <span className="num text-[13px] font-bold text-ink">{pick.fit.score}%</span>}
+                    {pick && <span className="num text-[13px] font-bold text-ink">{pc(pick.fit.score)}</span>}
                   </div>
                 ))}
               </div>
@@ -111,7 +111,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
             <div className="text-[13px] text-muted">نصيبك من الميزانية ({best.role.name})</div>
             <div className="num mt-1 text-3xl font-bold text-earn">{sar(myPay)}</div>
             <dl className="mt-4 space-y-2 text-[13px]">
-              <div className="flex justify-between"><dt className="text-muted">عمولة المنصة (<span className="num">{PLATFORM_FEE * 100}%</span>)</dt><dd className="num text-ink">−{sar(myPay * PLATFORM_FEE)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">عمولة المنصة (<span className="num">{pc(PLATFORM_FEE * 100)}</span>)</dt><dd className="num text-ink">−{sar(myPay * PLATFORM_FEE)}</dd></div>
               <div className="flex justify-between border-t border-line pt-2"><dt className="font-semibold text-ink">الصافي لكِ</dt><dd className="num font-bold text-ink">{sar(myPay * (1 - PLATFORM_FEE))}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">المدة</dt><dd className="text-ink"><span className="num">{p.weeks}</span> أسابيع · {p.hours}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">آخر موعد للتقديم</dt><dd className="text-ink">{formatDate(p.deadline)}</dd></div>

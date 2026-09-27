@@ -2,7 +2,7 @@ import { ShieldAlert, UserCog, CheckCircle2, Sparkles, Info } from "lucide-react
 import { Card, CardHeader, Badge, Button, PageHeader, Avatar, StrengthBadge } from "@/components/ui";
 import { PROJECTS, SKILLS, type SkillId } from "@/lib/data";
 import { formTeam, levelsOf, strengthsOf, RANK_WEIGHTS } from "@/lib/scoring";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc } from "@/lib/utils";
 
 export default function TeamPage() {
   const p = PROJECTS.find((x) => x.id === "sales-dashboard")!;
@@ -21,8 +21,8 @@ export default function TeamPage() {
   // Risks are derived from the data, not written by hand.
   const risks: { t: string; d: string }[] = [
     { t: `مخاطر المشروع ${p.risk}`, d: p.riskNote },
-    ...coverage.filter((c) => !c.covered).map((c) => ({ t: `${SKILLS[c.s].name} دون المستهدف في الفريق`, d: `أعلى مستوى ${c.best}% والمستهدف ${c.target}%.` })),
-    ...members.filter((m) => m.pick!.student.onTime < 90).map((m) => ({ t: `التزام المواعيد لدى ${m.pick!.student.name}`, d: `${m.pick!.student.onTime}% في المشاريع السابقة.` })),
+    ...coverage.filter((c) => !c.covered).map((c) => ({ t: `${SKILLS[c.s].name} دون المستهدف في الفريق`, d: `أعلى مستوى ${pc(c.best)} والمستهدف ${pc(c.target)}.` })),
+    ...members.filter((m) => m.pick!.student.onTime < 90).map((m) => ({ t: `التزام المواعيد لدى ${m.pick!.student.name}`, d: `${pc(m.pick!.student.onTime)} في المشاريع السابقة.` })),
     ...members.flatMap((m) => m.role.requirements.filter((q) => q.min && m.st[q.skill] === "محدودة").map((q) => ({ t: `أدلة محدودة: ${SKILLS[q.skill].name} لدى ${m.pick!.student.name}`, d: "المستوى مبني على عدد قليل من الأدلة." }))),
   ];
   const needsMentor = p.risk !== "منخفضة" || risks.length > 2;
@@ -53,15 +53,15 @@ export default function TeamPage() {
                 </div>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl bg-surface-2 py-2"><div className="num font-bold text-ink">{pick.fit.score}%</div><div className="text-[10px] text-muted">توافق الدور</div></div>
-                <div className="rounded-xl bg-surface-2 py-2"><div className="num font-bold text-ink">{pick.student.onTime}%</div><div className="text-[10px] text-muted">في الموعد</div></div>
+                <div className="rounded-xl bg-surface-2 py-2"><div className="num font-bold text-ink">{pc(pick.fit.score)}</div><div className="text-[10px] text-muted">توافق الدور</div></div>
+                <div className="rounded-xl bg-surface-2 py-2"><div className="num font-bold text-ink">{pc(pick.student.onTime)}</div><div className="text-[10px] text-muted">في الموعد</div></div>
                 <div className="rounded-xl bg-surface-2 py-2"><div className="num font-bold text-primary">{pick.rank}</div><div className="text-[10px] text-muted">درجة الترتيب</div></div>
               </div>
               <div className="mt-3 space-y-1.5">
                 {role.requirements.map((q) => (
                   <div key={q.skill} className="flex items-center justify-between text-[12px]">
                     <span className="text-muted">{SKILLS[q.skill].name}</span>
-                    <span className="num font-semibold text-ink">{levelsOf(pick.student)[q.skill] ?? 0}%</span>
+                    <span className="num font-semibold text-ink">{pc(levelsOf(pick.student)[q.skill] ?? 0)}</span>
                   </div>
                 ))}
               </div>
@@ -73,7 +73,7 @@ export default function TeamPage() {
           </Card>
         ))}
       </div>
-      <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> درجة الترتيب = توافق الدور × {RANK_WEIGHTS.fit * 100}% + الالتزام بالمواعيد × {RANK_WEIGHTS.reliability * 100}%</p>
+      <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> درجة الترتيب = توافق الدور × {pc(RANK_WEIGHTS.fit * 100)} + الالتزام بالمواعيد × {pc(RANK_WEIGHTS.reliability * 100)}</p>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
@@ -100,12 +100,12 @@ export default function TeamPage() {
                           <span className={cn("num inline-block min-w-11 rounded-lg px-1.5 py-1 text-[12px]",
                             v === 0 ? "text-faint" : isBest ? (c.covered ? "bg-evidence-soft font-bold text-evidence" : "bg-warn-soft font-bold text-warn") : "bg-surface-2 text-ink")}
                             style={v > 0 && !isBest ? { opacity: 0.45 + v / 200 } : undefined}>
-                            {v ? `${v}%` : "—"}
+                            {v ? `${pc(v)}` : "—"}
                           </span>
                         </td>
                       );
                     })}
-                    <td className="num py-2.5 text-center text-muted">{c.target}%</td>
+                    <td className="num py-2.5 text-center text-muted">{pc(c.target)}</td>
                     <td className="py-2.5 text-center">{c.covered ? <CheckCircle2 className="mx-auto size-4 text-evidence" /> : <ShieldAlert className="mx-auto size-4 text-warn" />}</td>
                   </tr>
                 ))}
@@ -122,7 +122,7 @@ export default function TeamPage() {
                 <div className="mb-1 font-semibold text-ink">نقاط القوة</div>
                 <ul className="space-y-1 text-muted">
                   <li>• <span className="num">{coverage.filter((c) => c.covered).length}</span> من <span className="num">{coverage.length}</span> مهارات مغطاة بمستوى مستهدف.</li>
-                  <li>• متوسط الالتزام بالمواعيد <span className="num">{Math.round(members.reduce((a, m) => a + m.pick!.student.onTime, 0) / members.length)}%</span>.</li>
+                  <li>• متوسط الالتزام بالمواعيد <span className="num">{pc(Math.round(members.reduce((a, m) => a + m.pick!.student.onTime, 0) / members.length))}</span>.</li>
                   <li>• عمر ويوسف عملا معًا في مشروعين سابقين.</li>
                 </ul>
               </div>

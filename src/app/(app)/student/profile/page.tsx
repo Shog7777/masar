@@ -5,7 +5,7 @@ import { ContributionBar, COMPONENT_COLORS } from "@/components/charts";
 import { skills, SARA, earnings } from "@/lib/sara";
 import { TYPE_SHORT, WEIGHTS, TYPE_LABEL } from "@/lib/scoring";
 import { PAYOUTS, SARA_EVIDENCE } from "@/lib/data";
-import { cn, formatDate } from "@/lib/utils";
+import { cn, formatDate, pc } from "@/lib/utils";
 
 const IMPROVE: Record<string, { t: string; h: string; adds: string }[]> = {
   python: [
@@ -51,7 +51,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                   className={cn("block border-r-[3px] px-4 py-3 transition", s.id === cur.id ? "border-primary bg-primary-soft/60" : "border-transparent hover:bg-surface-2")}>
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-ink">{s.name}</span>
-                    <span className="num text-lg font-bold text-ink">{s.level}%</span>
+                    <span className="num text-lg font-bold text-ink">{pc(s.level)}</span>
                   </div>
                   <ContributionBar height={6} parts={s.components.map((c) => ({ value: c.contribution, color: COMPONENT_COLORS[c.type], label: c.label }))} />
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -69,7 +69,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                   {Object.entries(WEIGHTS[k]).map(([t, w]) => (
                     <div key={t} className="flex items-center justify-between py-0.5 text-[12px]">
                       <span className="flex items-center gap-2 text-muted"><span className="size-2 rounded-full" style={{ background: COMPONENT_COLORS[t] }} />{TYPE_LABEL[t as keyof typeof TYPE_LABEL]}</span>
-                      <span className="num font-semibold text-ink">{w}%</span>
+                      <span className="num font-semibold text-ink">{pc(w)}</span>
                     </div>
                   ))}
                 </div>
@@ -94,23 +94,23 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl border border-line bg-surface-2/60 p-4">
                   <div className="text-[12px] text-muted">المستوى المرجّح</div>
-                  <div className="num mt-1 text-4xl font-bold text-ink">{cur.level}%</div>
+                  <div className="num mt-1 text-4xl font-bold text-ink">{pc(cur.level)}</div>
                   <div className="mt-1 text-[11px] text-muted">{cur.preliminary ? "تغطية الأوزان " + Math.round(cur.coverage * 100) + "% — لا يُقارن بدرجة مكتملة" : "كل مكوّنات النموذج مغطاة تقريبًا"}</div>
                 </div>
                 <div className="rounded-2xl border border-line p-4">
                   <div className="flex items-center gap-1 text-[12px] text-muted"><UserCheck className="size-3.5" /> أداء مستقل (المساعد مغلق)</div>
-                  <div className="num mt-1 text-2xl font-bold text-ink">{cur.independent ? `${cur.independent.score}%` : "—"}</div>
+                  <div className="num mt-1 text-2xl font-bold text-ink">{cur.independent ? `${pc(cur.independent.score)}` : "—"}</div>
                   <div className="mt-1 text-[11px] text-muted">{cur.independent ? <><span className="num">{cur.independent.count}</span> {cur.independent.count === 1 ? "تقييم" : "تقييمات"} · آخرها {formatDate(cur.independent.last!, false)}</> : "لا توجد نقطة تحقق مستقلة بعد"}</div>
                 </div>
                 <div className="rounded-2xl border border-line p-4">
                   <div className="flex items-center gap-1 text-[12px] text-muted"><Bot className="size-3.5" /> أداء بمساعدة المساعد</div>
-                  <div className="num mt-1 text-2xl font-bold text-ink">{cur.assisted ? `${cur.assisted.score}%` : "—"}</div>
+                  <div className="num mt-1 text-2xl font-bold text-ink">{cur.assisted ? `${pc(cur.assisted.score)}` : "—"}</div>
                   <div className="mt-1 text-[11px] text-muted">{cur.assisted ? <><span className="num">{cur.assisted.count}</span> {cur.assisted.count === 1 ? "مهمة" : "مهام"} · آخرها {formatDate(cur.assisted.last!, false)}</> : "لم يُستخدم المساعد في هذه المهارة"}</div>
                 </div>
               </div>
 
               <div className="mt-6 rounded-2xl bg-primary-soft/60 p-4">
-                <div className="mb-1 flex items-center gap-2 text-[14px] font-semibold text-primary-ink"><Lightbulb className="size-4" /> لماذا {cur.level}%؟</div>
+                <div className="mb-1 flex items-center gap-2 text-[14px] font-semibold text-primary-ink"><Lightbulb className="size-4" /> لماذا {pc(cur.level)}؟</div>
                 <p className="text-[14px] leading-relaxed text-ink">
                   أعلى مكوّن لديكِ «{top[0].label}» (<span className="num">{top[0].score}</span>)، وأدناه «{top[top.length - 1].label}» (<span className="num">{top[top.length - 1].score}</span>).
                   {missing.length > 0 && <> لا توجد أدلة من {missing.map((m) => `«${m.label}»`).join(" و")}، لذلك وُزّع وزنها على المكوّنات الموجودة{cur.preliminary ? " وتُعرض الدرجة كتقدير أولي" : ""} — غياب الدليل لا يُحسب صفرًا.</>}
@@ -135,14 +135,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                         <td className="py-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: COMPONENT_COLORS[c.type] }} />{c.label}</span></td>
                         <td className="num py-3">{c.count}</td>
                         <td className="py-3">{c.score === null ? <Badge>لا دليل بعد</Badge> : <div className="flex items-center gap-2"><Progress value={c.score} className="w-20" /><span className="num">{c.score}</span></div>}</td>
-                        <td className="num py-3">{weights[c.type]}%</td>
+                        <td className="num py-3">{pc(weights[c.type])}</td>
                         <td className="num py-3 font-medium">{c.effectiveWeight ? c.effectiveWeight.toFixed(1) + "%" : "—"}</td>
                         <td className="num py-3 text-left font-semibold">{c.contribution ? c.contribution.toFixed(1) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr><td colSpan={5} className="pt-3 font-semibold text-ink">المستوى المرجّح</td><td className="num pt-3 text-left text-base font-bold text-primary">{cur.level}%</td></tr>
+                    <tr><td colSpan={5} className="pt-3 font-semibold text-ink">المستوى المرجّح</td><td className="num pt-3 text-left text-base font-bold text-primary">{pc(cur.level)}</td></tr>
                   </tfoot>
                 </table>
               </div>
@@ -156,7 +156,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                     <div key={c.id}>
                       <div className="mb-1.5 flex items-center justify-between text-[13px]">
                         <span className="font-medium text-ink">{c.name}</span>
-                        {c.score === null ? <Badge tone="warn">لا دليل بعد</Badge> : <span className="text-muted"><span className="num font-semibold text-ink">{c.score}%</span> · <span className="num">{c.count}</span> {c.count === 1 ? "دليل" : "أدلة"}</span>}
+                        {c.score === null ? <Badge tone="warn">لا دليل بعد</Badge> : <span className="text-muted"><span className="num font-semibold text-ink">{pc(c.score)}</span> · <span className="num">{c.count}</span> {c.count === 1 ? "دليل" : "أدلة"}</span>}
                       </div>
                       <Progress value={c.score ?? 0} tone={c.score === null ? "neutral" : c.score >= 60 ? "evidence" : c.score >= 45 ? "primary" : "warn"} />
                     </div>
@@ -225,7 +225,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               </div>
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-              {[{ v: PAYOUTS.length, l: "مشاريع مكتملة" }, { v: `${SARA.onTime}%`, l: "التسليم في الموعد" }, { v: evCount, l: "دليلًا موثّقًا" }].map((x) => (
+              {[{ v: PAYOUTS.length, l: "مشاريع مكتملة" }, { v: `${pc(SARA.onTime)}`, l: "التسليم في الموعد" }, { v: evCount, l: "دليلًا موثّقًا" }].map((x) => (
                 <div key={x.l} className="rounded-2xl bg-surface-2 p-3">
                   <div className="num text-2xl font-bold text-ink">{x.v}</div>
                   <div className="text-[12px] text-muted">{x.l}</div>
@@ -243,9 +243,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                     <Progress value={s.level} className="max-w-[220px]" />
                     <StrengthBadge strength={s.strength} />
                     {s.preliminary && <PreliminaryBadge />}
-                    {s.independent && <span className="text-[12px] text-muted">مستقل: <span className="num font-semibold text-ink">{s.independent.score}%</span></span>}
+                    {s.independent && <span className="text-[12px] text-muted">مستقل: <span className="num font-semibold text-ink">{pc(s.independent.score)}</span></span>}
                   </div>
-                  <div className="num text-left text-lg font-bold text-ink">{s.level}%</div>
+                  <div className="num text-left text-lg font-bold text-ink">{pc(s.level)}</div>
                 </div>
               ))}
             </div>

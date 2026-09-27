@@ -21,7 +21,7 @@ export default function LearnPage() {
       <div className="mb-6 grid gap-3 md:grid-cols-3">
         {[
           { i: PlayCircle, t: "شاهد الدرس", d: "الأول مجاني، والباقي بالاشتراك" },
-          { i: ListChecks, t: "اجتز الكويز", d: "70% أو أكثر لإكمال الدرس" },
+          { i: ListChecks, t: "اجتز الكويز", d: "⁦70%⁩ أو أكثر لإكمال الدرس" },
           { i: Bot, t: "الاختبار العملي", d: "في نهاية الكورس، مع مساعد للتلميحات" },
         ].map((s, k) => (
           <Card key={s.t} className="flex items-center gap-3 p-4">

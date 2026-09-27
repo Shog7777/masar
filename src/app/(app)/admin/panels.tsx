@@ -6,7 +6,7 @@ import { Card, CardHeader, Badge, Button, Avatar } from "@/components/ui";
 import { SKILLS, PROJECTS } from "@/lib/data";
 import { TRACKS, histogram } from "@/lib/synthetic";
 import { formTeam, rankCandidates } from "@/lib/scoring";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc } from "@/lib/utils";
 
 const MIN = 50;
 
@@ -15,7 +15,7 @@ export function DistributionPanel() {
   const tr = TRACKS.find((t) => t.id === track)!;
   return (
     <Card>
-      <CardHeader title="توزيع المهارات" subtitle="المستوى المرجّح لكل مهارة عبر الطلاب الاصطناعيين · الخط = الحد الأدنى للمشاريع (50%)" />
+      <CardHeader title="توزيع المهارات" subtitle="المستوى المرجّح لكل مهارة عبر الطلاب الاصطناعيين · الخط = الحد الأدنى للمشاريع (⁦50%⁩)" />
       <div className="flex flex-wrap gap-1.5 px-5 pt-4">
         {TRACKS.map((t) => (
           <button key={t.id} onClick={() => setTrack(t.id)}
@@ -31,19 +31,19 @@ export function DistributionPanel() {
             <div key={s} className="rounded-2xl border border-line p-4">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-ink">{SKILLS[s].name}</span>
-                <span className="text-[12px] text-muted">المتوسط <span className="num font-bold text-ink">{h.mean}%</span></span>
+                <span className="text-[12px] text-muted">المتوسط <span className="num font-bold text-ink">{pc(h.mean)}</span></span>
               </div>
               {/* 0 → 100 reads right-to-left like the rest of the UI */}
               <div className="relative mt-3 flex h-24 items-end gap-1" role="img" aria-label={`توزيع ${SKILLS[s].name}: ${h.buckets.map((b) => `${b.from}-${b.from + 9}: ${b.count}`).join("، ")}`}>
                 {h.buckets.map((b) => (
-                  <div key={b.from} className="flex-1" title={`${b.from}–${b.from + 9}%: ${b.count} طالبًا`}>
+                  <div key={b.from} className="flex-1" title={`${b.from}–${pc(b.from + 9)}: ${b.count} طالبًا`}>
                     <div className={cn("w-full rounded-t-md", b.from < MIN ? "bg-warn/60" : "bg-primary")} style={{ height: `${(b.count / max) * 88}px` }} />
                   </div>
                 ))}
                 <span className="absolute inset-y-0 w-px border-r-2 border-dashed border-ink/40" style={{ insetInlineStart: "50%" }} />
               </div>
               <div className="mt-1 flex justify-between text-[10px] text-faint"><span className="num">0</span><span className="num">50</span><span className="num">100</span></div>
-              <div className="mt-2 text-[12px] text-muted"><span className="num font-semibold text-warn">{Math.round((below / Math.max(h.n, 1)) * 100)}%</span> تحت الحد الأدنى · <span className="num">{h.n}</span> طالبًا</div>
+              <div className="mt-2 text-[12px] text-muted"><span className="num font-semibold text-warn">{pc(Math.round((below / Math.max(h.n, 1)) * 100))}</span> تحت الحد الأدنى · <span className="num">{h.n}</span> طالبًا</div>
             </div>
           );
         })}
@@ -90,7 +90,7 @@ export function MatchRunner() {
                     <div className="flex items-center gap-2">
                       <Avatar initials={pick.student.initials} color={pick.student.color} size={28} />
                       <span className="text-[13px] font-medium text-ink">{pick.student.name}</span>
-                      <Badge tone="primary"><span className="num">{pick.fit.score}%</span></Badge>
+                      <Badge tone="primary"><span className="num">{pc(pick.fit.score)}</span></Badge>
                     </div>
                   ) : <Badge tone="warn">لا يوجد — يُقترح نشر الدور لطلاب مسارات أخرى</Badge>}
                 </div>

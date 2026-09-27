@@ -4,7 +4,7 @@ import { Radar } from "@/components/charts";
 import { SARA_EVIDENCE, PLATFORM_FEE, PROJECTS, type Evidence } from "@/lib/data";
 import { saraSkills, trackReadiness, levelsOf, eligibleRoleCount } from "@/lib/scoring";
 import { SARA } from "@/lib/sara";
-import { sar } from "@/lib/utils";
+import { sar, pc, sg } from "@/lib/utils";
 
 // Evidence produced by the Sales Dashboard project once the company accepts it.
 // Company rating is folded into each project score (no double counting).
@@ -56,7 +56,7 @@ export default function FeedbackPage() {
           <div className="mt-6 rounded-2xl bg-earn-soft p-4">
             <div className="text-[13px] text-earn">صُرفت دفعتك</div>
             <div className="num mt-1 text-2xl font-bold text-earn">{sar(gross * (1 - PLATFORM_FEE))}</div>
-            <div className="num mt-1 text-[12px] text-muted">{sar(gross)} حصة الدور − {sar(gross * PLATFORM_FEE)} عمولة المنصة ({PLATFORM_FEE * 100}%)</div>
+            <div className="num mt-1 text-[12px] text-muted">{sar(gross)} حصة الدور − {sar(gross * PLATFORM_FEE)} عمولة المنصة ({pc(PLATFORM_FEE * 100)})</div>
           </div>
         </Card>
 
@@ -72,7 +72,7 @@ export default function FeedbackPage() {
             <div className="flex flex-col items-center gap-3 text-center">
               <Ring value={rAfter.score} size={110} stroke={9} tone="evidence" />
               <div className="text-[13px] text-muted">الجاهزية للمسار</div>
-              <div className="num text-[15px] font-semibold text-ink">{rBefore.score}% ← <span className="text-evidence">{rAfter.score}%</span></div>
+              <div className="num text-[15px] font-semibold text-ink">{pc(rBefore.score)} ← <span className="text-evidence">{pc(rAfter.score)}</span></div>
               <div className="num text-[12px] text-muted">أدوار مؤهلة: {eligibleRoleCount(lvBefore, PROJECTS)} ← {eligibleRoleCount(lvAfter, PROJECTS)}</div>
             </div>
           </div>
@@ -91,8 +91,8 @@ export default function FeedbackPage() {
                 <div className="space-y-1 text-[12px] text-muted">{ev.map((e) => <div key={e.id}>+ {e.title} <span className="num font-semibold text-ink">({e.score})</span> · {e.assessor}</div>)}</div>
                 <div>
                   <div className="mb-1 flex items-center justify-between text-[13px]">
-                    <span className="num text-muted">{b.level}% ← <span className="font-bold text-ink">{s.level}%</span></span>
-                    <span className="num font-bold text-evidence">+{s.level - b.level}</span>
+                    <span className="num text-muted">{pc(b.level)} ← <span className="font-bold text-ink">{pc(s.level)}</span></span>
+                    <span className="num font-bold text-evidence">{sg(`+${s.level - b.level}`)}</span>
                   </div>
                   <Progress value={s.level} marker={b.level} tone="evidence" />
                   <div className="mt-1.5 flex gap-1.5">{b.strength !== s.strength ? <><StrengthBadge strength={b.strength} /> ← <StrengthBadge strength={s.strength} /></> : <StrengthBadge strength={s.strength} />}{s.preliminary && <PreliminaryBadge />}</div>

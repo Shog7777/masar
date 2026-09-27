@@ -5,7 +5,7 @@ import { LineChart } from "@/components/charts";
 import { TwinRadar } from "./readiness-radar";
 import { skills, readiness, matches, HISTORY, PREV_LEVELS, recentEvidence } from "@/lib/sara";
 import { TYPE_SHORT } from "@/lib/scoring";
-import { formatDate } from "@/lib/utils";
+import { formatDate, pc } from "@/lib/utils";
 
 export default function TwinPage() {
   const deltas = skills.map((s) => ({ ...s, d: s.level - PREV_LEVELS[s.id] }));
@@ -45,7 +45,7 @@ export default function TwinPage() {
               {readiness.rows.filter((r) => r.critical).map((r) => (
                 <div key={r.skill} className="flex items-center justify-between text-[13px]">
                   <span className="flex items-center gap-2 text-ink">{r.belowMin ? <CircleAlert className="size-4 text-warn" /> : <CheckCircle2 className="size-4 text-evidence" />}{r.name}</span>
-                  <span className="text-muted"><span className="num font-semibold text-ink">{r.level}%</span> · الحد الأدنى <span className="num">{r.min}%</span></span>
+                  <span className="text-muted"><span className="num font-semibold text-ink">{pc(r.level)}</span> · الحد الأدنى <span className="num">{pc(r.min)}</span></span>
                 </div>
               ))}
               <p className="pt-1 text-[11px] text-muted">مهارة قوية لا تعوّض مهارة أساسية تحت حدّها الأدنى.</p>
@@ -59,7 +59,7 @@ export default function TwinPage() {
                 <Link key={s.id} href={`/student/profile?skill=${s.id}`} className="flex items-center gap-3 py-3 hover:opacity-80">
                   <div className="w-28 shrink-0 font-medium text-ink">{s.name}</div>
                   <div className="flex-1"><Progress value={s.level} /></div>
-                  <span className="num w-10 text-left font-bold text-ink">{s.level}%</span>
+                  <span className="num w-10 text-left font-bold text-ink">{pc(s.level)}</span>
                   <span className={`num w-8 text-left text-[12px] font-semibold ${s.d > 0 ? "text-evidence" : "text-faint"}`}>{s.d > 0 ? `+${s.d}` : "—"}</span>
                 </Link>
               ))}
@@ -75,7 +75,7 @@ export default function TwinPage() {
             {strong.map((s) => (
               <div key={s.id} className="flex items-center justify-between">
                 <span className="font-medium text-ink">{s.name}</span>
-                <span className="flex items-center gap-2"><StrengthBadge strength={s.strength} /><span className="num font-bold text-ink">{s.level}%</span></span>
+                <span className="flex items-center gap-2"><StrengthBadge strength={s.strength} /><span className="num font-bold text-ink">{pc(s.level)}</span></span>
               </div>
             ))}
           </div>
@@ -87,7 +87,7 @@ export default function TwinPage() {
               <div key={g.skill}>
                 <div className="mb-1 flex items-center justify-between text-[13px]">
                   <span className="flex items-center gap-2 font-medium text-ink">{g.name}{g.critical && <Badge tone={g.belowMin ? "warn" : "neutral"}>أساسية</Badge>}</span>
-                  <span className="text-muted"><span className="num font-semibold text-ink">{g.level}%</span> من <span className="num">{g.target}%</span></span>
+                  <span className="text-muted"><span className="num font-semibold text-ink">{pc(g.level)}</span> من <span className="num">{pc(g.target)}</span></span>
                 </div>
                 <Progress value={g.level} marker={g.target} tone={g.belowMin ? "warn" : "primary"} />
               </div>
@@ -103,7 +103,7 @@ export default function TwinPage() {
                   <div className="text-[14px] font-medium text-ink">{m.project.title}</div>
                   <div className="text-[12px] text-muted">{m.best.role.name}</div>
                 </div>
-                <Badge tone="evidence"><span className="num">{m.best.fit.score}%</span></Badge>
+                <Badge tone="evidence"><span className="num">{pc(m.best.fit.score)}</span></Badge>
               </Link>
             ))}
           </div>

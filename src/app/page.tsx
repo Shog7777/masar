@@ -8,7 +8,7 @@ import { Radar } from "@/components/charts";
 import { Ring, StrengthBadge, Badge, Avatar } from "@/components/ui";
 import { JOURNEY } from "@/components/journey";
 import { skills, matches } from "@/lib/sara";
-import { sar } from "@/lib/utils";
+import { sar, pc } from "@/lib/utils";
 import { PLANS, FREE_FEATURES } from "@/lib/pricing";
 
 const INNOVATIONS = [
@@ -36,10 +36,10 @@ const TRACKS = [
 
 const FAQ = [
   { q: "هل المحتوى التعليمي مدفوع؟", a: "الدرس الأول من كل كورس مجاني. بعده تختار اشتراكًا شهريًا لكل المسارات أو شراء مسار كامل. ملف المهارات وسوق المشاريع مجانيان دائمًا." },
-  { q: "كيف تربح المنصة؟", a: "من مصدرين: اشتراكات الكورسات، ونسبة 15% من كل دفعة مشروع مقابل المطابقة والمرشد المراجِع وحماية الدفعات وحل النزاعات." },
-  { q: "كيف تُحسب نسبة المهارة؟", a: "متوسط كل نوع من الأدلة مضروبًا في وزنه: المشاريع 40%، التحديات 25%، نقاط التحقق 20%، المراجعات 15%. إن غاب نوع لا يُحسب صفرًا، بل تُعرض الدرجة «تقديرًا أوليًا»." },
+  { q: "كيف تربح المنصة؟", a: "من مصدرين: اشتراكات الكورسات، ونسبة ⁦15%⁩ من كل دفعة مشروع مقابل المطابقة والمرشد المراجِع وحماية الدفعات وحل النزاعات." },
+  { q: "كيف تُحسب نسبة المهارة؟", a: "متوسط كل نوع من الأدلة مضروبًا في وزنه: المشاريع ⁦40%⁩، التحديات ⁦25%⁩، نقاط التحقق ⁦20%⁩، المراجعات ⁦15%⁩. إن غاب نوع لا يُحسب صفرًا، بل تُعرض الدرجة «تقديرًا أوليًا»." },
   { q: "هل استخدام المساعد الذكي يخفض درجتي؟", a: "لا. التلميحات تجعل الدليل «بمساعدة» فقط. أداؤك المستقل يُقاس منفصلًا في نقاط تحقق يكون فيها المساعد مغلقًا، والشركات ترى الاثنين." },
-  { q: "كيف أضمن حقي في الدفع؟", a: "الشركة تحجز ميزانية كل مرحلة مسبقًا، وتُصرف لك عند قبولها بعد خصم عمولة المنصة (15%). عند الخلاف يراجع مرشد التسليم مقابل شروط القبول المتفق عليها." },
+  { q: "كيف أضمن حقي في الدفع؟", a: "الشركة تحجز ميزانية كل مرحلة مسبقًا، وتُصرف لك عند قبولها بعد خصم عمولة المنصة (⁦15%⁩). عند الخلاف يراجع مرشد التسليم مقابل شروط القبول المتفق عليها." },
   { q: "ماذا لو كان عمل الطالب دون المستوى؟", a: "كل مشروع له شروط قبول وتعديلان مشمولان ومرشد يراجع الجودة قبل التسليم. عند التعثر يُستبدل العضو من قائمة البدلاء المؤهلين." },
 ];
 
@@ -186,7 +186,7 @@ export default function Landing() {
             <div className="rounded-3xl border border-earn/30 bg-gradient-to-br from-earn-soft to-surface p-7">
               <span className="grid size-12 place-items-center rounded-2xl bg-earn/15 text-earn"><Wallet className="size-6" /></span>
               <h3 className="mt-5 text-lg font-bold">اكسب أثناء الدراسة</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-muted">دفعات محجوزة لكل مرحلة، تُصرف عند القبول. عمولة المنصة 15% واضحة من البداية.</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-muted">دفعات محجوزة لكل مرحلة، تُصرف عند القبول. عمولة المنصة ⁦15%⁩ واضحة من البداية.</p>
             </div>
           </div>
         </div>
@@ -252,7 +252,7 @@ export default function Landing() {
                 <div key={x.r} className="flex items-center gap-3 rounded-xl border border-white/5 bg-surface-2/60 p-3">
                   <Avatar initials={x.n[0]} color={x.c} size={30} />
                   <div className="flex-1"><div className="text-[13px] font-semibold">{x.n}</div><div className="text-[11px] text-muted">{x.r}</div></div>
-                  <span className="num text-[13px] font-bold text-evidence">{x.s}%</span>
+                  <span className="num text-[13px] font-bold text-evidence">{pc(x.s)}</span>
                 </div>
               ))}
             </div>
@@ -314,7 +314,7 @@ export default function Landing() {
             ))}
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
-            <Wallet className="size-4 text-earn" /> من كل دفعة مشروع: <span className="font-semibold text-ink">85% للطالب</span> · <span className="font-semibold text-ink">15% للمنصة</span> · الأسعار تجريبية لهذه النسخة
+            <Wallet className="size-4 text-earn" /> من كل دفعة مشروع: <span className="font-semibold text-ink">⁦85%⁩ للطالب</span> · <span className="font-semibold text-ink">⁦15%⁩ للمنصة</span> · الأسعار تجريبية لهذه النسخة
           </div>
         </div>
       </section>

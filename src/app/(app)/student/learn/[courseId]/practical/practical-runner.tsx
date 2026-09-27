@@ -150,7 +150,7 @@ function Runner({ practical, courseTitle }: { practical: Practical; courseTitle:
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[12px] text-muted">الكود يعمل داخل متصفحك بالكامل. <span className="ltr">Ctrl + Enter</span> للتشغيل.</p>
-          <Button onClick={finish} disabled={passedCount === 0}>تسليم الاختبار (<span className="num">{passedCount}/{tasks.length}</span>)</Button>
+          <Button onClick={finish} disabled={passedCount === 0}>تسليم الاختبار · <span className="num" dir="ltr">{passedCount}/{tasks.length}</span></Button>
         </div>
       </div>
 

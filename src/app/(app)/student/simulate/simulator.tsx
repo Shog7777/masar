@@ -6,14 +6,14 @@ import { RotateCcw, Sparkles, Unlock, Clock, Info } from "lucide-react";
 import { Card, CardHeader, Badge, Ring, Progress, matchTone } from "@/components/ui";
 import { PROJECTS, SKILLS, TRACK_SKILLS, type SkillId } from "@/lib/data";
 import { trackReadiness, projectMatch, fit, type Levels } from "@/lib/scoring";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc, sg } from "@/lib/utils";
 
 // Rough learning effort per level point, by skill (hours). Shown as an estimate only.
 const HOURS_PER_POINT: Partial<Record<SkillId, number>> = { python: 0.6, pandas: 0.5, sql: 0.4, viz: 0.4, powerbi: 0.5, comm: 0.3 };
 
 const PRESETS: { label: string; set: Levels }[] = [
-  { label: "ماذا لو رفعت SQL إلى 70%؟", set: { sql: 70 } },
-  { label: "ماذا لو تعلمت Power BI (60%)؟", set: { powerbi: 60 } },
+  { label: "ماذا لو رفعت SQL إلى ⁦70%⁩؟", set: { sql: 70 } },
+  { label: "ماذا لو تعلمت Power BI (⁦60%⁩)؟", set: { powerbi: 60 } },
   { label: "ماذا لو رفعت Python من 60 إلى 80؟", set: { python: 80 } },
   { label: "SQL 55% + Power BI 55%", set: { sql: 55, powerbi: 55 } },
 ];
@@ -38,7 +38,7 @@ export function Simulator({ base }: { base: Levels }) {
 
   const next = (() => {
     const blocker = r.after.blockers[0];
-    if (blocker) return `رفع ${blocker.name} إلى ${blocker.min}% على الأقل (شرط أساسي)`;
+    if (blocker) return `رفع ${blocker.name} إلى ${pc(blocker.min)} على الأقل (شرط أساسي)`;
     const gap = r.after.rows.filter((x) => !x.met).sort((a, b) => b.weight * (1 - b.ratio) - a.weight * (1 - a.ratio))[0];
     return gap ? `تطوير ${gap.name} — أكبر أثر متبقٍّ على الجاهزية` : "كل متطلبات المسار متحققة";
   })();
@@ -58,7 +58,7 @@ export function Simulator({ base }: { base: Levels }) {
                 <div key={s}>
                   <div className="mb-1.5 flex items-center justify-between text-[13px]">
                     <span className="font-medium text-ink">{SKILLS[s].name}</span>
-                    <span className="num text-muted">{b}% {v !== b && <>← <span className="font-bold text-primary">{v}%</span></>}</span>
+                    <span className="num text-muted">{pc(b)} {v !== b && <>← <span className="font-bold text-primary">{pc(v)}</span></>}</span>
                   </div>
                   <input type="range" min={b} max={100} value={v} aria-label={`مستوى ${SKILLS[s].name}`}
                     onChange={(e) => setLv({ ...lv, [s]: Number(e.target.value) })}
@@ -95,8 +95,8 @@ export function Simulator({ base }: { base: Levels }) {
                 <Ring value={r.after.score} size={88} stroke={8} tone={r.after.eligible ? "evidence" : "primary"} />
                 <div>
                   <div className="text-[13px] text-muted">الجاهزية للمسار</div>
-                  <div className="num text-[15px] font-semibold text-ink">{r.before.score}% ← {r.after.score}%</div>
-                  <div className={cn("num text-[12px]", r.after.score > r.before.score ? "text-evidence" : "text-faint")}>+{r.after.score - r.before.score} نقطة</div>
+                  <div className="num text-[15px] font-semibold text-ink">{pc(r.before.score)} ← {pc(r.after.score)}</div>
+                  <div className={cn("num text-[12px]", r.after.score > r.before.score ? "text-evidence" : "text-faint")}>{sg(`+${r.after.score - r.before.score}`)} نقطة</div>
                 </div>
               </div>
               <div>
@@ -127,7 +127,7 @@ export function Simulator({ base }: { base: Levels }) {
                   <Link key={x.project.id + x.role.id} href={`/student/market/${x.project.id}`} className="rise rounded-2xl border border-evidence/30 bg-evidence-soft/50 p-4 transition hover:border-evidence">
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-ink">{x.role.name}</span>
-                      <Badge tone="evidence"><span className="num">{x.after.score}%</span></Badge>
+                      <Badge tone="evidence"><span className="num">{pc(x.after.score)}</span></Badge>
                     </div>
                     <div className="mt-1 text-[13px] text-muted">{x.project.title} · {x.project.company}</div>
                     <div className="num mt-2 text-[13px] font-semibold text-earn">{sar(x.project.budget * x.role.share)}</div>
@@ -151,7 +151,7 @@ export function Simulator({ base }: { base: Levels }) {
                 <div className="w-40">
                   <Progress value={a.fit.score} tone={matchTone(a.fit.score, a.fit.eligible)} marker={b.fit.score} />
                 </div>
-                <div className="num w-24 text-left text-[13px] text-muted">{b.fit.score}% ← <span className="font-bold text-ink">{a.fit.score}%</span></div>
+                <div className="num w-24 text-left text-[13px] text-muted">{pc(b.fit.score)} ← <span className="font-bold text-ink">{pc(a.fit.score)}</span></div>
               </div>
             ))}
           </div>

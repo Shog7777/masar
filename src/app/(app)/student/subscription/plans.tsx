@@ -6,7 +6,7 @@ import { Card, Badge, Button } from "@/components/ui";
 import { PLANS, FREE_FEATURES, type PlanId } from "@/lib/pricing";
 import { PLATFORM_FEE } from "@/lib/data";
 import { useProgress } from "@/lib/progress";
-import { cn, formatDate, sar } from "@/lib/utils";
+import { cn, formatDate, sar, pc } from "@/lib/utils";
 
 const noop = () => () => {};
 
@@ -72,7 +72,7 @@ export function Plans() {
         <div className="flex gap-3">
           <Percent className="mt-0.5 size-5 shrink-0 text-earn" />
           <div>
-            <div className="font-semibold text-ink">عمولة المنصة <span className="num">{PLATFORM_FEE * 100}%</span></div>
+            <div className="font-semibold text-ink">عمولة المنصة <span className="num">{pc(PLATFORM_FEE * 100)}</span></div>
             <p className="mt-1 text-[13px] text-muted">تُخصم من كل دفعة مشروع مقابل المطابقة، والمرشد المراجِع، وحماية الدفعات، وحل النزاعات.</p>
           </div>
         </div>

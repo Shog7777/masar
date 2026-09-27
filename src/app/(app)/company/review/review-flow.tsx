@@ -6,7 +6,7 @@ import { Card, CardHeader, Button } from "@/components/ui";
 import { cn, sar } from "@/lib/utils";
 
 const CHECKS = [
-  { c: "تطابق الإجماليات مع كشف المحاسبة", r: "100% — 12 شهرًا × 4 فروع", ok: true },
+  { c: "تطابق الإجماليات مع كشف المحاسبة", r: "⁦100%⁩ — 12 شهرًا × 4 فروع", ok: true },
   { c: "صيغ التواريخ موحدة (بما فيها الهجري)", r: "0 قيم غير محوّلة", ok: true },
   { c: "التحديث بخطوة واحدة موثّقة", r: "دالة clean_branch + README", ok: true },
   { c: "لا صفوف مكررة", r: "أُزيل 312 صفًا مكررًا", ok: true },

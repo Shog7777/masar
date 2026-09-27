@@ -2,6 +2,7 @@ import { PlayCircle, FileText, BookOpenText, Plus, CheckCircle2, Clock, AlertTri
 import { Card, CardHeader, Badge, Button, PageHeader, Avatar } from "@/components/ui";
 import { MODULES, STUDENTS, SKILLS } from "@/lib/data";
 import { TRACKS, POPULATION } from "@/lib/synthetic";
+import { pc } from "@/lib/utils";
 
 const KIND_ICON = { "فيديو": PlayCircle, "مقال": FileText, "مادة مفتوحة": BookOpenText };
 
@@ -96,7 +97,7 @@ export default function ContentPage() {
                   <td className="py-2.5"><span className="flex items-center gap-2"><Avatar initials={s.initials} color={s.color} size={28} /><span className="font-medium text-ink">{s.name}</span></span></td>
                   <td className="text-muted">{s.track}</td>
                   <td className="num">{s.projects}</td>
-                  <td className="num">{s.onTime}%</td>
+                  <td className="num">{pc(s.onTime)}</td>
                   <td className="num">{s.rating.toFixed(1)}</td>
                   <td><Badge tone={s.onTime < 80 ? "warn" : "evidence"}>{s.onTime < 80 ? "متابعة" : "نشط"}</Badge></td>
                 </tr>

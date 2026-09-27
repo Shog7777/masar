@@ -1,3 +1,5 @@
+import { pc } from "@/lib/utils";
+
 // Hand-drawn SVG charts. Charts render LTR internally (geometry), labels stay Arabic.
 
 export function Radar({ axes, series, size = 360, showLabels = true }: {
@@ -19,7 +21,7 @@ export function Radar({ axes, series, size = 360, showLabels = true }: {
 
   return (
     <svg viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, direction: "ltr", overflow: "visible" }} role="img"
-      aria-label={series.map((s) => `${s.label}: ${axes.map((a, i) => `${a} ${s.values[i]}%`).join("، ")}`).join(" — ")}>
+      aria-label={series.map((s) => `${s.label}: ${axes.map((a, i) => `${a} ${pc(s.values[i])}`).join("، ")}`).join(" — ")}>
       <defs>
         <radialGradient id={id}>
           <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.30" />
@@ -52,7 +54,7 @@ export function Radar({ axes, series, size = 360, showLabels = true }: {
         return (
           <g key={a}>
             <text x={x + ox} y={y + oy} textAnchor={anchor} fontSize={13} fontWeight={500} fill="var(--ink)" style={{ fontFamily: "var(--font-sans)" }}>{a}</text>
-            <text x={x + ox} y={y + oy + 16} textAnchor={anchor} fontSize={13} fontWeight={700} fill="var(--primary)" className="num">{series[0].values[i]}%</text>
+            <text x={x + ox} y={y + oy + 16} textAnchor={anchor} fontSize={13} fontWeight={700} fill="var(--primary)" className="num">{pc(series[0].values[i])}</text>
           </g>
         );
       })}
@@ -99,7 +101,7 @@ export function LineChart({ labels, series, height = 220 }: {
             <polygon points={area} fill={`url(#lg-${si})`} />
             <polyline points={pts} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
             {s.values.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r={i === last ? 5 : 3} fill={i === last ? s.color : "var(--surface)"} stroke={s.color} strokeWidth={2} />)}
-            <text x={X(last) - 10} y={Y(s.values[last]) + 4} fontSize={13} fontWeight={700} textAnchor="end" fill={s.color} className="num">{s.values[last]}%</text>
+            <text x={X(last) - 10} y={Y(s.values[last]) + 4} fontSize={13} fontWeight={700} textAnchor="end" fill={s.color} className="num">{pc(s.values[last])}</text>
           </g>
         );
       })}

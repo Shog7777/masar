@@ -5,7 +5,7 @@ import { Sparkles, Loader2, ShieldAlert, Users, Clock, Gauge, Pencil, ArrowLeft,
 import { Card, CardHeader, Badge, Button, SkillChip } from "@/components/ui";
 import { PROJECTS, SKILLS } from "@/lib/data";
 import { rankCandidates } from "@/lib/scoring";
-import { cn, sar } from "@/lib/utils";
+import { cn, sar, pc } from "@/lib/utils";
 
 const P = PROJECTS.find((x) => x.id === "sales-dashboard")!;
 
@@ -86,7 +86,7 @@ export function PostFlow() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 font-semibold text-ink">{r.name}{r.optional && <Badge>اختياري</Badge>}</div>
                         <div className="mt-1 flex flex-wrap gap-1 text-[12px] text-muted">
-                          {r.requirements.map((q) => <span key={q.skill} className="rounded-md bg-surface-2 px-1.5">{SKILLS[q.skill].name} <span className="num">{q.min ?? q.target}%</span> {q.min ? "على الأقل (أساسي)" : "مستهدف"}</span>)}
+                          {r.requirements.map((q) => <span key={q.skill} className="rounded-md bg-surface-2 px-1.5">{SKILLS[q.skill].name} <span className="num">{pc(q.min ?? q.target)}</span> {q.min ? "على الأقل (أساسي)" : "مستهدف"}</span>)}
                         </div>
                       </div>
                       <Badge tone={eligible ? "evidence" : "warn"}><span className="num">{eligible}</span> مرشحين مؤهلين</Badge>

@@ -3,7 +3,7 @@ import { FilePlus2, Users, Clock, Star, Wallet, ArrowLeft } from "lucide-react";
 import { Card, CardHeader, Badge, Button, PageHeader, Progress, Avatar, Stat } from "@/components/ui";
 import { PROJECTS } from "@/lib/data";
 import { formTeam } from "@/lib/scoring";
-import { sar } from "@/lib/utils";
+import { sar, pc } from "@/lib/utils";
 
 const MY_PROJECTS = [
   { id: "sales-dashboard", status: "قيد التنفيذ", progress: 55, stage: "المرحلة 2 من 3 · تسليم 30 سبتمبر" },
@@ -50,7 +50,7 @@ export default function CompanyDashboard() {
               <div key={t.role.id} className="flex items-center gap-3">
                 <Avatar initials={t.pick!.student.initials} color={t.pick!.student.color} />
                 <div className="flex-1"><div className="text-[14px] font-medium text-ink">{t.pick!.student.name}</div><div className="text-[12px] text-muted">{t.role.name}</div></div>
-                <span className="num text-[13px] font-bold text-ink">{t.pick!.fit.score}%</span>
+                <span className="num text-[13px] font-bold text-ink">{pc(t.pick!.fit.score)}</span>
               </div>
             ))}
             <Link href="/company/matches" className="flex items-center gap-1 pt-1 text-[13px] font-medium text-primary">نتائج المطابقة الكاملة <ArrowLeft className="size-3.5" /></Link>

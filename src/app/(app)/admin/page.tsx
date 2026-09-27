@@ -5,7 +5,7 @@ import { DistributionPanel, MatchRunner } from "./panels";
 import { POPULATION, COMPANIES, STATS, AI_LOGS, FLAG_LABEL, ACTIVITY } from "@/lib/synthetic";
 import { PLANS } from "@/lib/pricing";
 import { PLATFORM_FEE } from "@/lib/data";
-import { sar } from "@/lib/utils";
+import { sar, pc } from "@/lib/utils";
 
 const LIVE = [
   { s: "ريم العنزي", a: "نقطة تحقق: Pandas المتوسط", left: "22 د", events: 1 },
@@ -41,7 +41,7 @@ export default function AdminDashboard() {
             const rows = [
               { l: "الاشتراكات الشهرية", v: monthly, s: `${ACTIVITY.monthlySubscribers} مشتركًا`, c: "bg-primary" },
               { l: "شراء المسارات", v: tracks, s: `${ACTIVITY.trackPurchases} عملية شراء`, c: "bg-primary-2" },
-              { l: "عمولة المشاريع", v: commission, s: `${PLATFORM_FEE * 100}% من ${sar(ACTIVITY.projectVolume)}`, c: "bg-earn" },
+              { l: "عمولة المشاريع", v: commission, s: `${pc(PLATFORM_FEE * 100)} من ${sar(ACTIVITY.projectVolume)}`, c: "bg-earn" },
             ];
             return (<>
               <div className="rounded-2xl bg-surface-2 p-4">
@@ -53,7 +53,7 @@ export default function AdminDashboard() {
                 <div key={r.l} className="rounded-2xl border border-line p-4">
                   <div className="flex items-center gap-2 text-[13px] text-muted"><span className={`size-2 rounded-full ${r.c}`} />{r.l}</div>
                   <div className="num mt-1 text-xl font-bold text-ink">{sar(r.v)}</div>
-                  <div className="text-[12px] text-muted">{r.s} · <span className="num">{Math.round((r.v / total) * 100)}%</span></div>
+                  <div className="text-[12px] text-muted">{r.s} · <span className="num">{pc(Math.round((r.v / total) * 100))}</span></div>
                 </div>
               ))}
             </>);

@@ -6,13 +6,13 @@ import { Card, CardHeader, Badge, Button, PreliminaryBadge } from "@/components/
 import { COMPONENT_COLORS } from "@/components/charts";
 import { WEIGHTS, TYPE_LABEL, saraSkills, trackReadiness, type WeightSet } from "@/lib/scoring";
 import { SARA_EVIDENCE, type EvidenceType } from "@/lib/data";
-import { cn } from "@/lib/utils";
+import { cn, pc } from "@/lib/utils";
 
 const clone = (w: WeightSet): WeightSet => ({ technical: { ...w.technical }, soft: { ...w.soft } });
 
 const HISTORY = [
-  { d: "27 سبتمبر 2026", who: "منى السالم", t: "نقل وزن «الاستخدام المسؤول للـ AI» (5%) إلى المشاريع، وجعله مؤشرًا مستقلًا" },
-  { d: "27 سبتمبر 2026", who: "منى السالم", t: "فصل المهارات الناعمة: مهام عملية 60% + مراجعات 40%" },
+  { d: "27 سبتمبر 2026", who: "منى السالم", t: "نقل وزن «الاستخدام المسؤول للـ AI» (⁦5%⁩) إلى المشاريع، وجعله مؤشرًا مستقلًا" },
+  { d: "27 سبتمبر 2026", who: "منى السالم", t: "فصل المهارات الناعمة: مهام عملية ⁦60%⁩ + مراجعات ⁦40%⁩" },
   { d: "2 سبتمبر 2026", who: "النظام", t: "الأوزان الأولى من وثيقة المنتج" },
 ];
 
@@ -38,14 +38,14 @@ export function WeightsEditor() {
           <Card key={kind} className="p-5">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-semibold text-ink">{kind === "technical" ? "المهارات التقنية" : "المهارات الناعمة"}</h3>
-              <Badge tone={totals[kind] === 100 ? "evidence" : "risk"}>المجموع <span className="num">{totals[kind]}%</span></Badge>
+              <Badge tone={totals[kind] === 100 ? "evidence" : "risk"}>المجموع <span className="num">{pc(totals[kind])}</span></Badge>
             </div>
             <div className="space-y-5">
               {(Object.keys(draft[kind]) as EvidenceType[]).map((t) => (
                 <div key={t}>
                   <div className="mb-1.5 flex items-center justify-between text-[13px]">
                     <span className="flex items-center gap-2 text-ink"><span className="size-2.5 rounded-full" style={{ background: COMPONENT_COLORS[t] }} />{TYPE_LABEL[t]}</span>
-                    <span className="num font-bold text-ink">{draft[kind][t]}%{draft[kind][t] !== WEIGHTS[kind][t] && <span className="mr-1 text-[11px] font-normal text-faint">(كان {WEIGHTS[kind][t]}%)</span>}</span>
+                    <span className="num font-bold text-ink">{pc(draft[kind][t])}{draft[kind][t] !== WEIGHTS[kind][t] && <span className="mr-1 text-[11px] font-normal text-faint">(كان {pc(WEIGHTS[kind][t])})</span>}</span>
                   </div>
                   <input type="range" min={0} max={70} step={5} value={draft[kind][t]} onChange={(e) => set(kind, t, Number(e.target.value))}
                     aria-label={TYPE_LABEL[t]} className="w-full accent-[var(--primary)]" style={{ direction: "rtl" }} />
@@ -57,7 +57,7 @@ export function WeightsEditor() {
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => setApproved(true)} disabled={!valid || !changed}><CheckCircle2 className="size-4" /> اعتماد الأوزان</Button>
           <Button variant="secondary" onClick={() => { setDraft(clone(WEIGHTS)); setApproved(false); }}><RotateCcw className="size-4" /> إعادة</Button>
-          {!valid && <span className="flex items-center gap-1 text-[13px] text-risk"><CircleAlert className="size-4" /> مجموع كل مجموعة يجب أن يكون 100%</span>}
+          {!valid && <span className="flex items-center gap-1 text-[13px] text-risk"><CircleAlert className="size-4" /> مجموع كل مجموعة يجب أن يكون ⁦100%⁩</span>}
         </div>
         {approved && (
           <div className="rise rounded-2xl border border-evidence/30 bg-evidence-soft/60 p-4 text-[13px]">
@@ -79,7 +79,7 @@ export function WeightsEditor() {
                   <div className="flex h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
                     {s.components.map((c) => <div key={c.type} style={{ width: `${c.contribution}%`, background: COMPONENT_COLORS[c.type] }} className="h-full" />)}
                   </div>
-                  <span className="num w-24 text-left text-[13px] text-muted">{before[i].level}% ← <span className="font-bold text-ink">{s.level}%</span></span>
+                  <span className="num w-24 text-left text-[13px] text-muted">{pc(before[i].level)} ← <span className="font-bold text-ink">{pc(s.level)}</span></span>
                   <span className={cn("num w-9 text-left text-[12px] font-semibold", d > 0 ? "text-evidence" : d < 0 ? "text-risk" : "text-faint")}>{d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "—"}</span>
                   <span className="w-20">{s.preliminary && <PreliminaryBadge />}</span>
                 </div>
@@ -88,12 +88,12 @@ export function WeightsEditor() {
           </div>
           <div className="flex items-center justify-between border-t border-line px-5 py-3 text-[13px]">
             <span className="text-muted">الجاهزية للمسار</span>
-            <span className="num text-ink">{rB.score}% ← <span className="font-bold">{rA.score}%</span></span>
+            <span className="num text-ink">{pc(rB.score)} ← <span className="font-bold">{pc(rA.score)}</span></span>
           </div>
         </Card>
         <Card className="flex items-start gap-3 p-5">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" />
-          <p className="text-[13px] leading-relaxed text-muted">إذا كان وزن نوعٍ ما صفرًا، تُحسب المهارة من الباقي. أما المكوّن الذي لا دليل له عند الطالب فيُعاد توزيع وزنه، وتبقى الدرجة «تقديرًا أوليًا» حتى تغطي الأدلة 60% من الأوزان على الأقل.</p>
+          <p className="text-[13px] leading-relaxed text-muted">إذا كان وزن نوعٍ ما صفرًا، تُحسب المهارة من الباقي. أما المكوّن الذي لا دليل له عند الطالب فيُعاد توزيع وزنه، وتبقى الدرجة «تقديرًا أوليًا» حتى تغطي الأدلة ⁦60%⁩ من الأوزان على الأقل.</p>
         </Card>
         <Card>
           <CardHeader icon={<History className="size-[18px]" />} title="سجل التغييرات" />
