@@ -30,6 +30,7 @@ npm run dev
 | الشركة: نشر مشروع ← المطابقة ← مراجعة التسليم | `/company/post` ← `/company/matches` ← `/company/review` |
 | التقييم وتحديث المهارات | `/student/feedback` |
 | الأرباح | `/student/earnings` |
+| الاشتراك (خطتان + المجاني، تفعيل تجريبي بلا دفع) | `/student/subscription` |
 | المشرف: لوحة المحاكاة، أوزان التقييم، سجلات المساعد، المسارات والمستخدمون | `/admin` · `/admin/weights` · `/admin/ai-logs` · `/admin/content` |
 
 ## أين المنطق؟

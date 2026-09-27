@@ -9,6 +9,7 @@ import { Ring, StrengthBadge, Badge, Avatar } from "@/components/ui";
 import { JOURNEY } from "@/components/journey";
 import { skills, matches } from "@/lib/sara";
 import { sar } from "@/lib/utils";
+import { PLANS, FREE_FEATURES } from "@/lib/pricing";
 
 const INNOVATIONS = [
   { icon: Orbit, t: "مؤشر الجاهزية", d: "صورة حيّة لمهاراتك تتحدّث بعد كل تقييم ومشروع، وتكشف الفجوات قبل أن تكشفها مقابلة العمل.", span: "md:col-span-2" },
@@ -34,7 +35,8 @@ const TRACKS = [
 ];
 
 const FAQ = [
-  { q: "هل المحتوى التعليمي مدفوع؟", a: "لا. نختار مصادر مجانية موثوقة (قوائم يوتيوب، مقالات، مواد مفتوحة) وننظمها في وحدات. قيمة المنصة في الإثبات والمشاريع، لا في المحتوى." },
+  { q: "هل المحتوى التعليمي مدفوع؟", a: "الدرس الأول من كل كورس مجاني. بعده تختار اشتراكًا شهريًا لكل المسارات أو شراء مسار كامل. ملف المهارات وسوق المشاريع مجانيان دائمًا." },
+  { q: "كيف تربح المنصة؟", a: "من مصدرين: اشتراكات الكورسات، ونسبة 15% من كل دفعة مشروع مقابل المطابقة والمرشد المراجِع وحماية الدفعات وحل النزاعات." },
   { q: "كيف تُحسب نسبة المهارة؟", a: "متوسط كل نوع من الأدلة مضروبًا في وزنه: المشاريع 40%، التحديات 25%، نقاط التحقق 20%، المراجعات 15%. إن غاب نوع لا يُحسب صفرًا، بل تُعرض الدرجة «تقديرًا أوليًا»." },
   { q: "هل استخدام المساعد الذكي يخفض درجتي؟", a: "لا. التلميحات تجعل الدليل «بمساعدة» فقط. أداؤك المستقل يُقاس منفصلًا في نقاط تحقق يكون فيها المساعد مغلقًا، والشركات ترى الاثنين." },
   { q: "كيف أضمن حقي في الدفع؟", a: "الشركة تحجز ميزانية كل مرحلة مسبقًا، وتُصرف لك عند قبولها بعد خصم عمولة المنصة (15%). عند الخلاف يراجع مرشد التسليم مقابل شروط القبول المتفق عليها." },
@@ -54,11 +56,12 @@ export default function Landing() {
             <a href="#companies" className="hover:text-ink">للشركات</a>
             <a href="#universities" className="hover:text-ink">للجامعات</a>
             <a href="#tracks" className="hover:text-ink">المسارات</a>
+            <a href="#pricing" className="hover:text-ink">الأسعار</a>
             <a href="#faq" className="hover:text-ink">الأسئلة الشائعة</a>
           </nav>
           <div className="mr-auto flex items-center gap-2">
             <Link href="/student" className="hidden rounded-xl px-4 py-2 text-[14px] text-muted hover:text-ink sm:block">تسجيل الدخول</Link>
-            <Link href="/onboarding" className="rounded-xl bg-white px-4 py-2 text-[14px] font-semibold text-[#0a0e23] hover:bg-white/90">ابدأ مجانًا</Link>
+            <Link href="/onboarding" className="rounded-xl bg-white px-4 py-2 text-[14px] font-semibold text-[#0a0e23] hover:bg-white/90">جرّب مجانًا</Link>
           </div>
         </div>
       </header>
@@ -288,6 +291,34 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Pricing */}
+      <section id="pricing" className="border-y border-white/5 bg-surface/40 py-24">
+        <div className="mx-auto max-w-6xl px-4 md:px-8">
+          <h2 className="text-center text-3xl font-bold">تعلّم باشتراك، واكسب من المشاريع</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-muted">ملف المهارات وسوق المشاريع مجانيان دائمًا. تدفع فقط مقابل التعلّم، والمنصة تأخذ نسبة من المشاريع التي تكسب منها.</p>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            <div className="rounded-3xl border border-white/10 bg-surface p-7">
+              <div className="font-semibold text-muted">مجاني</div>
+              <div className="mt-3 text-4xl font-bold">0 <span className="text-base font-normal text-muted">ر.س</span></div>
+              <ul className="mt-6 space-y-2.5 text-[14px]">{FREE_FEATURES.map((f) => <li key={f} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-evidence" />{f}</li>)}</ul>
+            </div>
+            {PLANS.map((p) => (
+              <div key={p.id} className={`relative rounded-3xl border p-7 ${p.highlight ? "border-primary/50 bg-gradient-to-b from-primary-soft to-surface shadow-[0_20px_60px_-20px_var(--primary)]" : "border-white/10 bg-surface"}`}>
+                {p.highlight && <span className="absolute left-6 top-6 rounded-full bg-primary px-2.5 py-0.5 text-[12px] font-semibold text-[#0a0e23]">الأكثر اختيارًا</span>}
+                <div className="font-semibold text-muted">{p.name}</div>
+                <div className="mt-3 text-4xl font-bold"><span className="num">{p.price}</span> <span className="text-base font-normal text-muted">ر.س · {p.period}</span></div>
+                <div className="mt-1 text-[13px] text-muted">{p.note}</div>
+                <ul className="mt-6 space-y-2.5 text-[14px]">{p.features.map((f) => <li key={f} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>)}</ul>
+                <Link href="/student/subscription" className={`mt-7 flex h-11 items-center justify-center rounded-xl text-[14px] font-semibold ${p.highlight ? "bg-white text-[#0a0e23]" : "border border-white/15 hover:bg-white/5"}`}>اختر الخطة</Link>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[13px] text-muted">
+            <Wallet className="size-4 text-earn" /> من كل دفعة مشروع: <span className="font-semibold text-ink">85% للطالب</span> · <span className="font-semibold text-ink">15% للمنصة</span> · الأسعار تجريبية لهذه النسخة
+          </div>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section id="faq" className="pb-24">
         <div className="mx-auto max-w-3xl px-4 md:px-8">
@@ -308,7 +339,7 @@ export default function Landing() {
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#312e81] via-[#1e1b4b] to-[#0a0e23] px-8 py-16 text-center">
           <div className="grid-bg pointer-events-none absolute inset-0 opacity-60" />
           <h2 className="relative text-3xl font-bold md:text-4xl">ابدأ بناء ملفك المثبت بالأدلة اليوم</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-muted">مجاني للطلاب. أول مشروع مدفوع قد يكون أقرب مما تظن.</p>
+          <p className="relative mx-auto mt-3 max-w-xl text-muted">ابدأ بالدروس المجانية، واشترك حين تكون جاهزًا. أول مشروع مدفوع قد يكون أقرب مما تظن.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/onboarding" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 font-semibold text-[#0a0e23]">ابدأ كطالب <ArrowLeft className="size-4" /></Link>
             <Link href="/company/post" className="inline-flex h-12 items-center rounded-xl border border-white/20 px-6 font-semibold">انشر مشروعًا</Link>

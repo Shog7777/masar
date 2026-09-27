@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { PlayCircle, Clock, Check, Languages, Eye, ThumbsUp, ArrowLeft } from "lucide-react";
+import { PlayCircle, Clock, Check, Languages, Eye, ThumbsUp, ArrowLeft, Lock } from "lucide-react";
 import { Card, Badge, Progress } from "@/components/ui";
 import { COURSES } from "@/lib/courses";
 import { useProgress, lessonDone } from "@/lib/progress";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
 
 export function CourseCards() {
-  const { progress } = useProgress();
+  const { progress, subscribed } = useProgress();
   return (
     <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {COURSES.map((c, i) => {
@@ -29,7 +29,8 @@ export function CourseCards() {
                   className="object-cover transition duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0a0e23]/85 via-[#0a0e23]/20 to-transparent" />
                 <span className="num absolute right-3 top-3 grid size-8 place-items-center rounded-lg bg-white/90 text-[13px] font-bold text-[#0a0e23]">{i + 1}</span>
-                {complete && <span className="absolute left-3 top-3 flex items-center gap-1 rounded-lg bg-evidence px-2 py-1 text-[12px] font-semibold text-white"><Check className="size-3.5" /> مكتمل</span>}
+                {complete ? <span className="absolute left-3 top-3 flex items-center gap-1 rounded-lg bg-evidence px-2 py-1 text-[12px] font-semibold text-white"><Check className="size-3.5" /> مكتمل</span>
+                  : !subscribed && <span className="absolute left-3 top-3 flex items-center gap-1 rounded-lg bg-[#0a0e23]/80 px-2 py-1 text-[12px] font-medium text-white backdrop-blur"><Lock className="size-3" /> الدرس الأول مجاني</span>}
                 <div className="absolute inset-x-3 bottom-3 flex items-end justify-between text-white">
                   <div>
                     <div className="text-[12px] text-white/75">{c.channel}</div>

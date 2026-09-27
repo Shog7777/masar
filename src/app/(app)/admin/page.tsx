@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { Users, Building2, Briefcase, FileCheck2, ShieldAlert, Radio, ArrowLeft } from "lucide-react";
+import { Users, Building2, Briefcase, FileCheck2, ShieldAlert, Radio, ArrowLeft, Wallet } from "lucide-react";
 import { Card, CardHeader, Badge, PageHeader, Stat, DemoNote } from "@/components/ui";
 import { DistributionPanel, MatchRunner } from "./panels";
-import { POPULATION, COMPANIES, STATS, AI_LOGS, FLAG_LABEL } from "@/lib/synthetic";
+import { POPULATION, COMPANIES, STATS, AI_LOGS, FLAG_LABEL, ACTIVITY } from "@/lib/synthetic";
+import { PLANS } from "@/lib/pricing";
+import { PLATFORM_FEE } from "@/lib/data";
+import { sar } from "@/lib/utils";
 
 const LIVE = [
   { s: "ريم العنزي", a: "نقطة تحقق: Pandas المتوسط", left: "22 د", events: 1 },
@@ -26,6 +29,37 @@ export default function AdminDashboard() {
         <Stat label="أدلة مسجّلة" value={STATS.evidence.toLocaleString("en-US")} tone="evidence" icon={<FileCheck2 className="size-4" />} sub={<>متوسط <span className="num">{Math.round(STATS.evidence / POPULATION.length)}</span> لكل طالب</>} />
         <Stat label="تنبيهات مفتوحة" value={openFlags.length} icon={<ShieldAlert className="size-4" />} sub={<Link href="/admin/ai-logs" className="text-primary hover:underline">راجعوها</Link>} />
       </div>
+
+      <Card>
+        <CardHeader icon={<Wallet className="size-[18px]" />} title="إيرادات المنصة — هذا الشهر" subtitle="مصدران: اشتراكات التعلّم، وعمولة المشاريع" />
+        <div className="grid gap-4 p-5 md:grid-cols-4">
+          {(() => {
+            const monthly = ACTIVITY.monthlySubscribers * PLANS.find((p) => p.id === "monthly")!.price;
+            const tracks = ACTIVITY.trackPurchases * PLANS.find((p) => p.id === "track")!.price;
+            const commission = ACTIVITY.projectVolume * PLATFORM_FEE;
+            const total = monthly + tracks + commission;
+            const rows = [
+              { l: "الاشتراكات الشهرية", v: monthly, s: `${ACTIVITY.monthlySubscribers} مشتركًا`, c: "bg-primary" },
+              { l: "شراء المسارات", v: tracks, s: `${ACTIVITY.trackPurchases} عملية شراء`, c: "bg-primary-2" },
+              { l: "عمولة المشاريع", v: commission, s: `${PLATFORM_FEE * 100}% من ${sar(ACTIVITY.projectVolume)}`, c: "bg-earn" },
+            ];
+            return (<>
+              <div className="rounded-2xl bg-surface-2 p-4">
+                <div className="text-[13px] text-muted">الإجمالي</div>
+                <div className="num mt-1 text-2xl font-bold text-earn">{sar(total)}</div>
+                <div className="mt-3 flex h-2 overflow-hidden rounded-full">{rows.map((r) => <div key={r.l} className={r.c} style={{ width: `${(r.v / total) * 100}%` }} />)}</div>
+              </div>
+              {rows.map((r) => (
+                <div key={r.l} className="rounded-2xl border border-line p-4">
+                  <div className="flex items-center gap-2 text-[13px] text-muted"><span className={`size-2 rounded-full ${r.c}`} />{r.l}</div>
+                  <div className="num mt-1 text-xl font-bold text-ink">{sar(r.v)}</div>
+                  <div className="text-[12px] text-muted">{r.s} · <span className="num">{Math.round((r.v / total) * 100)}%</span></div>
+                </div>
+              ))}
+            </>);
+          })()}
+        </div>
+      </Card>
 
       <DistributionPanel />
 

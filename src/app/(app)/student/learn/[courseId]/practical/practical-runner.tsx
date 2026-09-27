@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Play, CheckCircle2, XCircle, Loader2, Bot, Send, Lightbulb, Database, ChevronDown, Trophy, Ban, RotateCcw, ArrowRight } from "lucide-react";
 import { Card, Badge, Button } from "@/components/ui";
+import { Paywall } from "@/components/paywall";
 import type { Practical, Task } from "@/lib/practicals";
 import { runPython, runSql, type RunResult, type SqlResult } from "@/lib/runners";
 import { useProgress } from "@/lib/progress";
@@ -21,7 +22,9 @@ const noop = () => () => {};
 /** Drafts live in localStorage, so the editor mounts only in the browser. */
 export function PracticalRunner(props: { practical: Practical; courseTitle: string }) {
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  const { subscribed } = useProgress();
   if (!hydrated) return <Card className="h-[480px] animate-pulse bg-surface-2/60" />;
+  if (!subscribed) return <Paywall what="الاختبار العملي" />;
   return <Runner {...props} />;
 }
 

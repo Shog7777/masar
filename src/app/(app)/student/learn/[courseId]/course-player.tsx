@@ -6,6 +6,8 @@ import { Check, PlayCircle, ListChecks, Eye, ThumbsUp, Clock, ExternalLink, Arro
 import { Card, Badge, Button, Progress } from "@/components/ui";
 import { YouTubePlayer } from "@/components/youtube-player";
 import { Quiz } from "@/components/quiz";
+import { Paywall } from "@/components/paywall";
+import { FREE_LESSONS_PER_COURSE } from "@/lib/pricing";
 import { quizFor } from "@/lib/quizzes";
 import { compact } from "../course-cards";
 import type { Course } from "@/lib/courses";
@@ -13,20 +15,22 @@ import { useProgress, lessonDone } from "@/lib/progress";
 import { cn, formatDate } from "@/lib/utils";
 
 export function CoursePlayer({ course }: { course: Course }) {
-  const { progress, markWatched, saveQuiz } = useProgress();
+  const { progress, subscribed, markWatched, saveQuiz } = useProgress();
+  const isLocked = (i: number) => !subscribed && i >= FREE_LESSONS_PER_COURSE;
   const firstOpen = course.lessons.findIndex((l) => !lessonDone(progress, l.videoId));
   const [idx, setIdx] = useState(Math.max(0, firstOpen));
   const lesson = course.lessons[idx];
   const watched = !!progress.watched[lesson.videoId];
   const done = course.lessons.filter((l) => lessonDone(progress, l.videoId)).length;
   const allDone = done === course.lessons.length;
+  const locked = isLocked(idx);
 
   const go = (i: number) => { setIdx(i); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
       <div className="min-w-0 space-y-5">
-        <YouTubePlayer key={lesson.videoId} videoId={lesson.videoId} title={lesson.original} onEnded={() => markWatched(lesson.videoId)} />
+        {locked ? <Paywall /> : <YouTubePlayer key={lesson.videoId} videoId={lesson.videoId} title={lesson.original} onEnded={() => markWatched(lesson.videoId)} />}
 
         <Card className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -50,7 +54,7 @@ export function CoursePlayer({ course }: { course: Course }) {
         </Card>
 
         {/* Quiz gate */}
-        <Card className="overflow-hidden">
+        {!locked && <Card className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <div className="flex items-center gap-2 font-semibold text-ink"><ListChecks className="size-5 text-primary" /> كويز الدرس <Badge>English</Badge></div>
             {lessonDone(progress, lesson.videoId)
@@ -67,7 +71,7 @@ export function CoursePlayer({ course }: { course: Course }) {
               <Lock className="size-4 shrink-0" /> يُفتح الكويز عند انتهاء الفيديو، أو اضغط «شاهدت الدرس» إذا شاهدته من قبل.
             </div>
           )}
-        </Card>
+        </Card>}
       </div>
 
       <div className="space-y-4 xl:sticky xl:top-24 xl:self-start">
@@ -84,12 +88,13 @@ export function CoursePlayer({ course }: { course: Course }) {
                   <button onClick={() => go(i)} className={cn("flex w-full items-center gap-3 rounded-xl p-2.5 text-right transition", on ? "bg-primary-soft" : "hover:bg-surface-2")}>
                     <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[12px]",
                       d ? "bg-evidence text-white" : on ? "bg-primary text-white dark:text-[#0a0e23]" : "bg-surface-2 text-muted")}>
-                      {d ? <Check className="size-3.5" /> : on ? <PlayCircle className="size-3.5" /> : <span className="num">{i + 1}</span>}
+                      {d ? <Check className="size-3.5" /> : isLocked(i) ? <Lock className="size-3" /> : on ? <PlayCircle className="size-3.5" /> : <span className="num">{i + 1}</span>}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={cn("block truncate text-[13px]", on ? "font-semibold text-primary-ink" : "text-ink")}>{l.title}</span>
                       <span className="flex items-center gap-1.5 text-[11px] text-muted">
                         <span className="num">{l.minutes}</span> د
+                        {i < FREE_LESSONS_PER_COURSE && !subscribed && <span className="font-medium text-evidence">· مجاني</span>}
                         {w && !d && <><Circle className="size-1.5 fill-current" /> بانتظار الكويز</>}
                       </span>
                     </span>
@@ -101,7 +106,7 @@ export function CoursePlayer({ course }: { course: Course }) {
         </Card>
         <Card className={cn("p-4", allDone && "border-evidence/40 bg-evidence-soft/40")}>
           <div className="text-[14px] font-semibold text-ink">الاختبار العملي</div>
-          <p className="mt-1 text-[12px] text-muted">{allDone ? "أكملت كل الدروس — الاختبار العملي متاح." : "يُفتح بعد إكمال كل دروس الكورس."}</p>
+          <p className="mt-1 text-[12px] text-muted">{allDone ? "أكملت كل الدروس — الاختبار العملي متاح." : subscribed ? "يُفتح بعد إكمال كل دروس الكورس." : "ضمن الاشتراك، ويُفتح بعد إكمال كل دروس الكورس."}</p>
           <Button href={allDone ? `/student/learn/${course.id}/practical` : undefined} disabled={!allDone} size="sm" className="mt-3 w-full">
             {allDone ? "ابدأ الاختبار العملي" : <><Lock className="size-3.5" /> مقفل</>}
           </Button>

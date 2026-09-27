@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, Orbit, FileCheck2, SlidersHorizontal, Briefcase, Users, KanbanSquare, Wallet,
   Building2, FilePlus2, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
-  Gauge, Scale, ScrollText, Library,
+  Gauge, Scale, ScrollText, Library, CreditCard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -22,6 +22,7 @@ const STUDENT_NAV = [
   { href: "/student/team", label: "فريقي", icon: Users },
   { href: "/student/workspace", label: "مساحة المشروع", icon: KanbanSquare },
   { href: "/student/earnings", label: "الأرباح", icon: Wallet },
+  { href: "/student/subscription", label: "الاشتراك", icon: CreditCard },
 ];
 
 const COMPANY_NAV = [

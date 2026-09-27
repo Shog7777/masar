@@ -7,10 +7,13 @@ import { useCallback, useSyncExternalStore } from "react";
 
 export interface QuizResult { score: number; total: number; at: string }
 
+export interface Subscription { plan: "monthly" | "track"; since: string }
+
 export interface Progress {
   watched: Record<string, true>;          // videoId → watched
   quiz: Record<string, QuizResult>;       // videoId → best result
   practical: Record<string, QuizResult>;  // courseId → practical test result
+  subscription?: Subscription;            // demo only: no real payment is taken
 }
 
 const KEY = "masar-progress-v1";
@@ -61,9 +64,19 @@ export function useProgress() {
     write({ ...p, practical: { ...p.practical, [courseId]: { score, total, at: new Date().toISOString() } } });
   }, []);
 
+  const startSubscription = useCallback((plan: Subscription["plan"]) => {
+    write({ ...read(), subscription: { plan, since: new Date().toISOString() } });
+  }, []);
+
+  const cancelSubscription = useCallback(() => {
+    const p = { ...read() };
+    delete p.subscription;
+    write(p);
+  }, []);
+
   const reset = useCallback(() => write(EMPTY), []);
 
-  return { progress, markWatched, saveQuiz, savePractical, reset };
+  return { progress, subscribed: !!progress.subscription, markWatched, saveQuiz, savePractical, startSubscription, cancelSubscription, reset };
 }
 
 /** A lesson is complete when its video is watched and its quiz is passed (≥ 70%). */

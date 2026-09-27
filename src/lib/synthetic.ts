@@ -108,3 +108,7 @@ export const FLAG_LABEL: Record<Flag, string> = {
   "tab-switch": "مغادرة نافذة التقييم",
   none: "—",
 };
+
+// Synthetic activity for the revenue card (this month). Amounts are derived
+// from the real prices and commission rate, so changing them updates the card.
+export const ACTIVITY = { monthlySubscribers: 214, trackPurchases: 38, projectVolume: 48_200 };
