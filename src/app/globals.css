@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ─── Tokens ─────────────────────────────────────────────────────────────── */
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f9;
+  --ink: #0d1233;
+  --muted: #5d6385;
+  --faint: #8a8fab;
+  --line: #e4e7f1;
+  --line-strong: #d3d7e6;
+
+  --primary: #4f46e5;
+  --primary-ink: #3730a3;
+  --primary-soft: #eef0ff;
+  --primary-2: #7c3aed;
+
+  --evidence: #059669;
+  --evidence-soft: #e3f6ee;
+  --earn: #b45309;
+  --earn-soft: #fff3dc;
+  --warn: #c2410c;
+  --warn-soft: #fff0e6;
+  --risk: #e11d48;
+  --risk-soft: #ffe9ef;
+  --info: #0284c7;
+  --info-soft: #e3f3fc;
+
+  --shadow-sm: 0 1px 2px rgb(13 18 51 / 0.05);
+  --shadow: 0 1px 2px rgb(13 18 51 / 0.04), 0 4px 16px -4px rgb(13 18 51 / 0.08);
+  --shadow-lg: 0 2px 4px rgb(13 18 51 / 0.04), 0 16px 40px -12px rgb(13 18 51 / 0.18);
+}
+
+[data-theme="dark"] {
+  --bg: #0a0e23;
+  --surface: #121834;
+  --surface-2: #19203f;
+  --ink: #eef0fb;
+  --muted: #a3a8c7;
+  --faint: #767c9e;
+  --line: #242c52;
+  --line-strong: #323b66;
+
+  --primary: #818cf8;
+  --primary-ink: #c7d2fe;
+  --primary-soft: #1e2352;
+  --primary-2: #a78bfa;
+
+  --evidence: #34d399;
+  --evidence-soft: #0f2e2a;
+  --earn: #fbbf24;
+  --earn-soft: #2e2512;
+  --warn: #fb923c;
+  --warn-soft: #2e1d12;
+  --risk: #fb7185;
+  --risk-soft: #2f1422;
+  --info: #38bdf8;
+  --info-soft: #0f2536;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-2: var(--primary-2);
+  --color-evidence: var(--evidence);
+  --color-evidence-soft: var(--evidence-soft);
+  --color-earn: var(--earn);
+  --color-earn-soft: var(--earn-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --shadow-card: var(--shadow);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-float: var(--shadow-lg);
+  --radius-card: 16px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+html { background: var(--bg); color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Latin/technical terms inside Arabic text */
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+::selection { background: color-mix(in oklab, var(--primary) 25%, transparent); }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
+
+/* Thin, quiet scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* Signature glow behind the Digital Twin */
+.twin-glow {
+  background:
+    radial-gradient(60% 60% at 50% 50%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 70% 30%, color-mix(in oklab, var(--primary-2) 16%, transparent), transparent 70%);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .pulse-dot { animation: none; }
+}
