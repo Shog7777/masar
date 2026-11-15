@@ -57,7 +57,7 @@ export interface RunResult {
 // namespace, captures stdout, turns figures into PNGs and reports cleanly.
 const HARNESS = `
 import sys, io, json, traceback, base64
-def __masar_run(setup, prelude, user, tests):
+def __maslak_run(setup, prelude, user, tests):
     ns = {"__name__": "__main__"}
     out = io.StringIO()
     old = sys.stdout
@@ -114,7 +114,7 @@ let harnessReady = false;
 export async function runPython(opts: { setup?: string; prelude?: string; code: string; tests?: string; packages?: string[] }): Promise<RunResult> {
   const py = await getPython(opts.packages);
   if (!harnessReady) { await py.runPythonAsync(HARNESS); harnessReady = true; }
-  const fn = py.globals.get("__masar_run") as ((a: string, b: string, c: string, d: string) => string) & PyProxy;
+  const fn = py.globals.get("__maslak_run") as ((a: string, b: string, c: string, d: string) => string) & PyProxy;
   const raw = fn(opts.setup ?? "", opts.prelude ?? "", opts.code, opts.tests ?? "");
   const r = JSON.parse(raw);
   return { ok: r.ok, stdout: r.stdout, error: r.error ?? undefined, images: r.images, passed: r.passed ?? undefined, message: r.message ?? undefined };

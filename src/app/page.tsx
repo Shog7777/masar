@@ -84,7 +84,7 @@ export default function Landing() {
               واكسب من مشروعك الأول.
             </h1>
             <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-muted">
-              مسار يحوّل تعلّمك إلى ملف مهارات تراه الشركات بأدلته، ويبني لك مؤشر جاهزية يوضّح أين تقف، ثم يطابقك مع مشاريع مدفوعة قبل التخرّج.
+              مسلك يحوّل تعلّمك إلى ملف مهارات تراه الشركات بأدلته، ويبني لك مؤشر جاهزية يوضّح أين تقف، ثم يطابقك مع مشاريع مدفوعة قبل التخرّج.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/onboarding" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-l from-primary to-primary-2 px-6 text-[15px] font-semibold text-[#0a0e23] shadow-[0_12px_40px_-10px_var(--primary)] transition hover:brightness-110">
@@ -350,7 +350,7 @@ export default function Landing() {
       <footer className="border-t border-white/5 py-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-[13px] text-muted md:px-8">
           <div className="flex items-center gap-4"><Logo light /><span>من التعلّم إلى المهارة المثبتة، إلى أول دخل.</span></div>
-          <span>© <span className="num">2026</span> مسار · نموذج أولي ببيانات تجريبية</span>
+          <span>© <span className="num">2026</span> مسلك · نموذج أولي ببيانات تجريبية</span>
         </div>
       </footer>
     </div>

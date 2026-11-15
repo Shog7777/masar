@@ -1,4 +1,4 @@
-# مسار — نموذج أولي
+# مسلك — نموذج أولي
 
 منصة تحوّل تعلّم الطالب إلى مهارات مثبتة بالأدلة، وتطابقه مع مشاريع شركات مدفوعة. نموذج أولي عربي (RTL) ببيانات وهمية.
 
@@ -59,6 +59,6 @@ npm run dev
 
 ## النشر على Vercel
 1. سجّلوا في vercel.com بحساب GitHub.
-2. Add New → Project → اختاروا المستودع `masar` → Import.
+2. Add New → Project → اختاروا المستودع `maslak` → Import.
 3. في Environment Variables أضيفوا `GEMINI_API_KEY`.
-4. Deploy. الرابط يكون مثل `masar-xxx.vercel.app`، وكل push لاحق يُنشر تلقائيًا.
+4. Deploy. الرابط يكون مثل `maslak-xxx.vercel.app`، وكل push لاحق يُنشر تلقائيًا.

@@ -275,7 +275,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <Card className="p-5">
             <p className="text-[12px] text-muted">هذه النسخة لا تعرض الملاحظات الخاصة ولا توصيات التحسين الداخلية.</p>
             <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-surface-2 p-2">
-              <span className="ltr flex-1 truncate text-[12px] text-ink">masar.sa/p/sara-alharbi</span>
+              <span className="ltr flex-1 truncate text-[12px] text-ink">maslak.sa/p/sara-alharbi</span>
               <Button size="sm" variant="secondary"><Copy className="size-3.5" /> نسخ</Button>
             </div>
           </Card>

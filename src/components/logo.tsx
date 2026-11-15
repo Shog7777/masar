@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** «مسار» mark: a path that bends upward into a verified node. */
+/** «مسلك» mark: a path that bends upward into a verified node. */
 export function LogoMark({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
@@ -21,12 +21,12 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 
 export function Logo({ compact, light }: { compact?: boolean; light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="مسار — الصفحة الرئيسية">
+    <Link href="/" className="flex items-center gap-2.5" aria-label="مسلك — الصفحة الرئيسية">
       <LogoMark />
       {!compact && (
         <span className="flex items-baseline gap-1.5">
-          <span className={`text-xl font-bold ${light ? "text-white" : "text-ink"}`}>مسار</span>
-          <span className={`ltr text-[10px] font-semibold tracking-[0.2em] ${light ? "text-white/50" : "text-faint"}`}>MASAR</span>
+          <span className={`text-xl font-bold ${light ? "text-white" : "text-ink"}`}>مسلك</span>
+          <span className={`ltr text-[10px] font-semibold tracking-[0.2em] ${light ? "text-white/50" : "text-faint"}`}>MASLAK</span>
         </span>
       )}
     </Link>

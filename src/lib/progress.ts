@@ -16,7 +16,8 @@ export interface Progress {
   subscription?: Subscription;            // demo only: no real payment is taken
 }
 
-const KEY = "masar-progress-v1";
+const KEY = "maslak-progress-v1";
+const LEGACY_KEY = "masar-progress-v1"; // before the rename to «مسلك»; read once so saved progress is kept
 const EMPTY: Progress = { watched: {}, quiz: {}, practical: {} };
 const listeners = new Set<() => void>();
 let cache: Progress | null = null;
@@ -24,7 +25,7 @@ let cache: Progress | null = null;
 function read(): Progress {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
     cache = raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
   } catch {
     cache = EMPTY;

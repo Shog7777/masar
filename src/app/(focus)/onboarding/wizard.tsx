@@ -65,7 +65,7 @@ export function Wizard() {
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <header className="flex h-16 items-center justify-between border-b border-line bg-surface px-4 md:px-8">
-        <Link href="/" className="flex items-center gap-2.5"><LogoMark /><span className="text-lg font-bold text-ink">مسار</span></Link>
+        <Link href="/" className="flex items-center gap-2.5"><LogoMark /><span className="text-lg font-bold text-ink">مسلك</span></Link>
         <div className="hidden items-center gap-1 md:flex">
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-1">

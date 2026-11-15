@@ -8,7 +8,7 @@ export function ThemeToggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
-    try { localStorage.setItem("masar-theme", next); } catch {}
+    try { localStorage.setItem("maslak-theme", next); } catch {}
   };
 
   return (

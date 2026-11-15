@@ -14,7 +14,7 @@ type Output = { kind: "py"; r: RunResult } | { kind: "sql"; r: SqlResult } | nul
 type Status = "idle" | "passed" | "failed";
 type Msg = { role: "user" | "assistant"; text: string; offline?: boolean };
 
-const draftKey = (c: string, t: string) => `masar-draft:${c}:${t}`;
+const draftKey = (c: string, t: string) => `maslak-draft:${c}:${t}`;
 const readDraft = (c: string, t: Task) => { try { return localStorage.getItem(draftKey(c, t.id)) ?? t.starter; } catch { return t.starter; } };
 
 const noop = () => () => {};
