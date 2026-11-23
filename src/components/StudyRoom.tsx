@@ -1,11 +1,17 @@
 "use client";
 // Smart study room (design and first version by Hussah).
 // The camera is optional, all processing happens in the browser, and no video or image is ever uploaded.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FaceLandmarker } from "@mediapipe/tasks-vision";
-import { Camera, CameraOff, Clock, ShieldCheck } from "lucide-react";
+import { BellRing, Camera, CameraOff, Clock, Coffee, ShieldCheck } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui";
 import { summarize, type FocusEvent, type FocusEventType, type SessionSummary } from "@/lib/focusEvents";
+import { FocusAlert } from "@/lib/focusAlert";
+import {
+  DEFAULT_SETTINGS, delayMs, getServerSettings, getSettings, playSound, stopSound, subscribeSettings,
+  type AlertSound,
+} from "@/lib/alertSounds";
+import AlertSettings from "@/components/AlertSettings";
 
 // Keep the CDN files on the same version as the npm package, so they always match.
 const MEDIAPIPE_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
@@ -46,18 +52,59 @@ export default function StudyRoom() {
   const [error, setError] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
   const [state, setState] = useState<LiveState>("focus");
-  const [shown, setShown] = useState({ elapsed: 0, focus: 0, phone: 0, drowsy: 0, away: 0 });
+  const [shown, setShown] = useState({ elapsed: 0, focus: 0, phone: 0, drowsy: 0, away: 0, unfocused: 0, breakLeft: 0 });
+  const alertCfg = useSyncExternalStore(subscribeSettings, getSettings, getServerSettings);
+  const [sounds, setSounds] = useState<AlertSound[]>([]);
+  const [alertOpen, setAlertOpen] = useState(false);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [saveNote, setSaveNote] = useState<string | null>(null);
 
   // values updated every frame live in refs; the screen is refreshed twice a second
   const live = useRef({ startedAt: 0, trackedMs: 0, focusMs: 0, events: [] as FocusEvent[], camera: false });
   const stopRef = useRef<() => void>(() => {});
+  // alert state read inside the camera loop
+  const alertRef = useRef(new FocusAlert(delayMs(DEFAULT_SETTINGS)));
+  const cfgRef = useRef(alertCfg);
+  const soundsRef = useRef(sounds);
+  const nextSound = useRef(0);
+
+  useEffect(() => {
+    cfgRef.current = alertCfg;
+    alertRef.current.delayMs = delayMs(alertCfg);
+  }, [alertCfg]);
+  useEffect(() => { soundsRef.current = sounds; }, [sounds]);
+
+  function fireAlert() {
+    const list = soundsRef.current;
+    let sound: AlertSound | null = null;
+    if (list.length) {
+      const i = cfgRef.current.order === "random"
+        ? Math.floor(Math.random() * list.length)
+        : nextSound.current++ % list.length;
+      sound = list[i];
+    }
+    playSound(sound);
+    setAlertOpen(true);
+  }
+
+  function backToStudy() {
+    stopSound();
+    alertRef.current.backToStudy();
+    setAlertOpen(false);
+  }
+
+  function takeBreak() {
+    stopSound();
+    alertRef.current.takeBreak(performance.now());
+    setAlertOpen(false);
+  }
 
   async function start() {
     setError(null);
     setSummary(null);
     setSaveNote(null);
+    setAlertOpen(false);
+    alertRef.current = new FocusAlert(delayMs(cfgRef.current));
     setStarting(true);
     live.current = { startedAt: Date.now(), trackedMs: 0, focusMs: 0, events: [], camera: false };
 
@@ -126,6 +173,8 @@ export default function StudyRoom() {
         }
         live.current.trackedMs += dt;
         if (next === "focus") live.current.focusMs += dt;
+        // not focused = tired, phone or away from the screen; alert only while the camera is tracking
+        if (cfgRef.current.enabled && alertRef.current.update(now, next !== "focus")) fireAlert();
       }
 
       if (next !== current) {
@@ -145,6 +194,8 @@ export default function StudyRoom() {
         phone: ev.filter((e) => e.type === "phone").length,
         drowsy: ev.filter((e) => e.type === "drowsy").length,
         away: ev.filter((e) => e.type === "away").length,
+        unfocused: alertRef.current.unfocusedMs(performance.now()),
+        breakLeft: Math.max(0, alertRef.current.breakUntil - performance.now()),
       });
     }, 500);
 
@@ -160,6 +211,8 @@ export default function StudyRoom() {
 
   async function stop() {
     stopRef.current();
+    stopSound();
+    setAlertOpen(false);
     setRunning(false);
     setTracking(false);
     setState("focus");
@@ -179,7 +232,7 @@ export default function StudyRoom() {
     }
   }
 
-  useEffect(() => () => stopRef.current(), []);
+  useEffect(() => () => { stopRef.current(); stopSound(); }, []);
 
   return (
     <div className="grid gap-5">
@@ -234,6 +287,16 @@ export default function StudyRoom() {
                   وقت التركيز التقديري: <span className="num">{mmss(shown.focus)}</span> · الجوال: <span className="num">{shown.phone}</span> · النعاس: <span className="num">{shown.drowsy}</span>
                 </p>
               )}
+              {tracking && alertCfg.enabled && shown.breakLeft > 0 && (
+                <p className="flex items-center gap-1 text-[13px] text-info">
+                  <Coffee className="size-4" /> استراحة: باقي <span className="num">{mmss(shown.breakLeft)}</span>، التنبيه متوقف
+                </p>
+              )}
+              {tracking && alertCfg.enabled && shown.breakLeft === 0 && !alertOpen && shown.unfocused >= 5000 && (
+                <p className="text-[13px] text-warn">
+                  غير مركّز منذ <span className="num">{mmss(shown.unfocused)}</span> · التنبيه بعد <span className="num">{mmss(delayMs(alertCfg))}</span>
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -244,6 +307,21 @@ export default function StudyRoom() {
           </Button>
         </div>
       </Card>
+
+      {alertOpen && (
+        <Card role="alertdialog" aria-labelledby="focus-alert-title" className="border-warn p-5">
+          <h2 id="focus-alert-title" className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+            <BellRing className="size-[18px] text-warn" /> ما كنت مركّزًا لمدة <span className="num">{mmss(delayMs(alertCfg))}</span>
+          </h2>
+          <p className="mt-1 text-[13px] text-muted">تبغى ترجع للمذاكرة، ولا تاخذ استراحة قصيرة؟</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button onClick={backToStudy}>رجعت أذاكر</Button>
+            <Button variant="secondary" onClick={takeBreak}><Coffee className="size-4" /> استراحة 5 دقائق</Button>
+          </div>
+        </Card>
+      )}
+
+      <AlertSettings settings={alertCfg} sounds={sounds} onSounds={setSounds} />
 
       {summary && (
         <Card className="p-5">
