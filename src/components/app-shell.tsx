@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, Orbit, FileCheck2, SlidersHorizontal, Briefcase, Users, KanbanSquare, Wallet,
   Building2, FilePlus2, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
-  Gauge, Scale, ScrollText, Library, CreditCard,
+  Gauge, Scale, ScrollText, Library, CreditCard, Timer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -15,6 +15,7 @@ import { Avatar } from "./ui";
 const STUDENT_NAV = [
   { href: "/student", label: "لوحة التحكم", icon: LayoutDashboard },
   { href: "/student/learn", label: "مسار التعلّم", icon: BookOpen },
+  { href: "/student/study-room", label: "غرفة الدراسة", icon: Timer },
   { href: "/student/readiness", label: "مؤشر الجاهزية", icon: Orbit },
   { href: "/student/profile", label: "ملف المهارات", icon: FileCheck2 },
   { href: "/student/simulate", label: "محاكاة: ماذا لو؟", icon: SlidersHorizontal },
