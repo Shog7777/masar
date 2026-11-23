@@ -12,6 +12,7 @@ import {
   type AlertSound,
 } from "@/lib/alertSounds";
 import AlertSettings from "@/components/AlertSettings";
+import { loadPhoneDetector, PHONE_MIN_CONF, type PhoneDetector } from "@/lib/phoneDetector";
 
 // Keep the CDN files on the same version as the npm package, so they always match.
 const MEDIAPIPE_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
@@ -23,6 +24,8 @@ const FACE_MODEL =
 const DROWSY_MS = 2000; // eyes closed for more than 2 seconds
 const AWAY_MS = 5000;   // face not visible for more than 5 seconds
 const CLOSED = 0.55;    // blink score above this = eyes closed
+const PHONE_EVERY_MS = 500; // run the phone model twice a second
+const PHONE_HOLD_MS = 1500; // keep "phone" for a moment after the last detection, so the label does not flicker
 
 type LiveState = "focus" | "drowsy" | "away" | "phone";
 
@@ -110,6 +113,7 @@ export default function StudyRoom() {
 
     let stream: MediaStream | null = null;
     let landmarker: FaceLandmarker | null = null;
+    let phoneDet: PhoneDetector | null = null;
     if (cameraOn) {
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 360 } });
@@ -124,6 +128,11 @@ export default function StudyRoom() {
           runningMode: "VIDEO",
           outputFaceBlendshapes: true,
         });
+        try {
+          phoneDet = await loadPhoneDetector();
+        } catch {
+          setError("تعذّر تحميل نموذج كشف الجوال. باقي الغرفة يعمل.");
+        }
       } catch (e) {
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
@@ -143,6 +152,8 @@ export default function StudyRoom() {
     let closedSince = 0;
     let noFaceSince = 0;
     let lastPhoneCheck = 0;
+    let phoneBusy = false;
+    let phoneSeenAt = -Infinity;
     let current: LiveState = "focus";
     let raf = 0;
 
@@ -165,12 +176,16 @@ export default function StudyRoom() {
           closedSince = closed ? closedSince || now : 0;
           if (closedSince && now - closedSince > DROWSY_MS) next = "drowsy";
         }
-        // Phone: every half second, pass the frame to the team's YOLO phone/head model (ONNX in the browser).
-        if (now - lastPhoneCheck > 500) {
+        // Phone: the team's YOLO phone/head model, twice a second, in the browser.
+        if (phoneDet && !phoneBusy && now - lastPhoneCheck > PHONE_EVERY_MS) {
           lastPhoneCheck = now;
-          // const phone = await detectPhone(videoRef.current); // TODO (Focus Integration): plug in the capstone model
-          // if (phone) next = "phone";
+          phoneBusy = true;
+          phoneDet.detect(videoRef.current)
+            .then((conf) => { if (conf >= PHONE_MIN_CONF) phoneSeenAt = performance.now(); })
+            .catch(() => {})
+            .finally(() => { phoneBusy = false; });
         }
+        if (now - phoneSeenAt < PHONE_HOLD_MS) next = "phone";
         live.current.trackedMs += dt;
         if (next === "focus") live.current.focusMs += dt;
         // not focused = tired, phone or away from the screen; alert only while the camera is tracking
@@ -205,6 +220,7 @@ export default function StudyRoom() {
       stream?.getTracks().forEach((t) => t.stop()); // really turn the camera off
       if (videoRef.current) videoRef.current.srcObject = null;
       landmarker?.close();
+      phoneDet?.close();
       stopRef.current = () => {};
     };
   }
