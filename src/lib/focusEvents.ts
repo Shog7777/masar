@@ -1,5 +1,5 @@
 // Only these small events ever leave the browser. No video, no images.
-export type FocusEventType = "drowsy" | "phone" | "away";
+export type FocusEventType = "drowsy" | "phone" | "away" | "distracted";
 
 export type FocusEvent = { type: FocusEventType; at: number }; // at = Date.now() when the state started
 
@@ -8,10 +8,11 @@ export type SessionSummary = {
   endedAt: number;        // ms since epoch
   cameraUsed: boolean;    // false = the student studied without the camera
   trackedSeconds: number; // seconds the camera was actually analysing a frame
-  focusSeconds: number;   // seconds of tracked time with no drowsy / phone / away state (0 when cameraUsed is false)
+  focusSeconds: number;   // seconds of tracked time judged focused (0 when cameraUsed is false)
   phoneCount: number;
   drowsyCount: number;
   awayCount: number;
+  distractedCount: number; // focus model: distracted for most of the last 10 s
 };
 
 export function summarize(
@@ -32,5 +33,6 @@ export function summarize(
     phoneCount: n("phone"),
     drowsyCount: n("drowsy"),
     awayCount: n("away"),
+    distractedCount: n("distracted"),
   };
 }

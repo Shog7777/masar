@@ -1,8 +1,8 @@
 "use client";
-// Smart study room (design and first version by Hussah).
+// Smart study room (design and first version by Hussah; models by the MASLAK team).
 // The camera is optional, all processing happens in the browser, and no video or image is ever uploaded.
+// The camera pipeline is the same as all_in_one_demo.py: see src/lib/vision/pipeline.ts.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { FaceLandmarker } from "@mediapipe/tasks-vision";
 import { BellRing, Camera, CameraOff, Clock, Coffee, ShieldCheck } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui";
 import { summarize, type FocusEvent, type FocusEventType, type SessionSummary } from "@/lib/focusEvents";
@@ -11,36 +11,34 @@ import {
   DEFAULT_SETTINGS, delayMs, getServerSettings, getSettings, playSound, stopSound, subscribeSettings,
   type AlertSound,
 } from "@/lib/alertSounds";
+import { addSession } from "@/lib/sessionHistory";
 import AlertSettings from "@/components/AlertSettings";
-import { loadPhoneDetector, PHONE_MIN_CONF, type PhoneDetector } from "@/lib/phoneDetector";
+import SessionHistory from "@/components/SessionHistory";
+import type { FrameResult, StudyPipeline } from "@/lib/vision/pipeline";
+import { AWAY_S, FocusWindow } from "@/lib/vision/focusRules";
 
-// Keep the CDN files on the same version as the npm package, so they always match.
-const MEDIAPIPE_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm";
-const FACE_MODEL =
-  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const PHONE_HOLD_S = 1.5; // keep "phone" for a moment after the last sighting, so the label does not flicker
 
-// TEMPORARY drowsiness rule: MediaPipe's own blink score, until the team's eye-state model + PERCLOS
-// (drowsiness_model in the models repo) is plugged in. These limits are starting values, not tested.
-const DROWSY_MS = 2000; // eyes closed for more than 2 seconds
-const AWAY_MS = 5000;   // face not visible for more than 5 seconds
-const CLOSED = 0.55;    // blink score above this = eyes closed
-const PHONE_EVERY_MS = 500; // run the phone model twice a second
-const PHONE_HOLD_MS = 1500; // keep "phone" for a moment after the last detection, so the label does not flicker
-
-type LiveState = "focus" | "drowsy" | "away" | "phone";
+type LiveState = "focus" | "drowsy" | "away" | "phone" | "distracted" | "noFace" | "handsOnly";
 
 const STATE_LABEL: Record<LiveState, string> = {
   focus: "تبدو مركّزًا",
-  drowsy: "تبدو متعبًا",
+  drowsy: "تبدو متعبًا (نعاس)",
   away: "ابتعدت عن الشاشة",
-  phone: "الجوال ظاهر",
+  phone: "تستخدم الجوال",
+  distracted: "تبدو مشتّتًا",
+  noFace: "وجهك غير ظاهر",
+  handsOnly: "يداك ظاهرة فقط (لا نحسب هذا الوقت)",
 };
 const STATE_TONE: Record<LiveState, "evidence" | "warn" | "info" | "risk"> = {
-  focus: "evidence",
-  drowsy: "warn",
-  away: "info",
-  phone: "risk",
+  focus: "evidence", drowsy: "warn", away: "info", phone: "risk", distracted: "warn", noFace: "info", handsOnly: "info",
 };
+const REASON: Record<string, string> = {
+  writing: "تكتب",
+  "studying at desk": "تذاكر على المكتب",
+  "phone in hand": "الجوال بيدك",
+};
+const COUNTED: FocusEventType[] = ["drowsy", "phone", "away", "distracted"];
 
 function mmss(ms: number) {
   const s = Math.floor(ms / 1000);
@@ -55,7 +53,10 @@ export default function StudyRoom() {
   const [error, setError] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
   const [state, setState] = useState<LiveState>("focus");
-  const [shown, setShown] = useState({ elapsed: 0, focus: 0, phone: 0, drowsy: 0, away: 0, unfocused: 0, breakLeft: 0 });
+  const [shown, setShown] = useState({
+    elapsed: 0, focus: 0, phone: 0, drowsy: 0, away: 0, distracted: 0, unfocused: 0, breakLeft: 0,
+    frame: null as FrameResult | null, fps: 0,
+  });
   const alertCfg = useSyncExternalStore(subscribeSettings, getSettings, getServerSettings);
   const [sounds, setSounds] = useState<AlertSound[]>([]);
   const [alertOpen, setAlertOpen] = useState(false);
@@ -63,7 +64,10 @@ export default function StudyRoom() {
   const [saveNote, setSaveNote] = useState<string | null>(null);
 
   // values updated every frame live in refs; the screen is refreshed twice a second
-  const live = useRef({ startedAt: 0, trackedMs: 0, focusMs: 0, events: [] as FocusEvent[], camera: false });
+  const live = useRef({
+    startedAt: 0, trackedMs: 0, focusMs: 0, events: [] as FocusEvent[], camera: false,
+    frame: null as FrameResult | null, frames: 0,
+  });
   const stopRef = useRef<() => void>(() => {});
   // alert state read inside the camera loop
   const alertRef = useRef(new FocusAlert(delayMs(DEFAULT_SETTINGS)));
@@ -109,118 +113,116 @@ export default function StudyRoom() {
     setAlertOpen(false);
     alertRef.current = new FocusAlert(delayMs(cfgRef.current));
     setStarting(true);
-    live.current = { startedAt: Date.now(), trackedMs: 0, focusMs: 0, events: [], camera: false };
+    live.current = { startedAt: Date.now(), trackedMs: 0, focusMs: 0, events: [], camera: false, frame: null, frames: 0 };
 
     let stream: MediaStream | null = null;
-    let landmarker: FaceLandmarker | null = null;
-    let phoneDet: PhoneDetector | null = null;
+    let pipe: StudyPipeline | null = null;
     if (cameraOn) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 360 } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } } });
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
         }
-        const { FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
-        const files = await FilesetResolver.forVisionTasks(MEDIAPIPE_WASM);
-        landmarker = await FaceLandmarker.createFromOptions(files, {
-          baseOptions: { modelAssetPath: FACE_MODEL },
-          runningMode: "VIDEO",
-          outputFaceBlendshapes: true,
-        });
-        try {
-          phoneDet = await loadPhoneDetector();
-        } catch {
-          setError("تعذّر تحميل نموذج كشف الجوال. باقي الغرفة يعمل.");
-        }
+        const { StudyPipeline } = await import("@/lib/vision/pipeline");
+        pipe = await StudyPipeline.load();
       } catch (e) {
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
-        landmarker = null;
+        pipe = null;
         const denied = e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "SecurityError");
         setError(denied
           ? "لم يُسمح بالكاميرا. الجلسة تعمل بدون كاميرا، ونحسب وقت الجلسة فقط."
-          : "تعذّر تشغيل الكاميرا. الجلسة تعمل بدون كاميرا، ونحسب وقت الجلسة فقط.");
+          : "تعذّر تشغيل الكاميرا أو تحميل النماذج. الجلسة تعمل بدون كاميرا، ونحسب وقت الجلسة فقط.");
       }
     }
-    live.current.camera = landmarker !== null;
-    setTracking(landmarker !== null);
+    live.current.camera = pipe !== null;
+    setTracking(pipe !== null);
     setStarting(false);
     setRunning(true);
 
-    let last = performance.now();
-    let closedSince = 0;
-    let noFaceSince = 0;
-    let lastPhoneCheck = 0;
-    let phoneBusy = false;
-    let phoneSeenAt = -Infinity;
+    let stopped = false;
+    let lastMs = performance.now();
+    let awaySince: number | null = null;
+    let phoneUntil = -Infinity;
+    const focusWin = new FocusWindow();
     let current: LiveState = "focus";
-    let raf = 0;
 
-    const loop = () => {
-      const now = performance.now();
-      const dt = now - last;
-      last = now;
-      let next: LiveState = "focus";
+    const loop = async () => {
+      while (!stopped && pipe) {
+        await new Promise((r) => requestAnimationFrame(r));
+        const v = videoRef.current;
+        if (stopped || !v || v.readyState < 2) continue;
+        let r: FrameResult;
+        try {
+          r = await pipe.step(v, performance.now() / 1000);
+        } catch {
+          continue;
+        }
+        if (stopped) break;
+        const nowMs = performance.now(), now = nowMs / 1000, dt = nowMs - lastMs;
+        lastMs = nowMs;
+        live.current.frame = r;
+        live.current.frames += 1;
 
-      if (landmarker && videoRef.current && videoRef.current.readyState >= 2) {
-        const res = landmarker.detectForVideo(videoRef.current, now);
-        const face = res.faceBlendshapes?.[0]?.categories;
-        if (!face) {
-          noFaceSince ||= now;
-          if (now - noFaceSince > AWAY_MS) next = "away";
+        // same state rules as the Python demo
+        let next: LiveState;
+        const seen = r.facePresent || r.hands > 0;
+        awaySince = seen ? null : (awaySince ?? now);
+        if (!seen) {
+          focusWin.clear();
+          next = now - (awaySince ?? now) >= AWAY_S ? "away" : "noFace";
+        } else if (!r.facePresent && !r.writing && !r.handObj) {
+          focusWin.clear();
+          next = "handsOnly";
         } else {
-          noFaceSince = 0;
-          const get = (n: string) => face.find((c) => c.categoryName === n)?.score ?? 0;
-          const closed = (get("eyeBlinkLeft") + get("eyeBlinkRight")) / 2 > CLOSED;
-          closedSince = closed ? closedSince || now : 0;
-          if (closedSince && now - closedSince > DROWSY_MS) next = "drowsy";
+          const windowDistracted = focusWin.update(now, r.distracted);
+          if (r.distracted && (r.handObj || r.phonePresent)) phoneUntil = now + PHONE_HOLD_S;
+          if (r.perclos?.drowsy) next = "drowsy";
+          else if (now < phoneUntil) next = "phone";
+          else if (windowDistracted) next = "distracted";
+          else next = "focus";
         }
-        // Phone: the team's YOLO phone/head model, twice a second, in the browser.
-        if (phoneDet && !phoneBusy && now - lastPhoneCheck > PHONE_EVERY_MS) {
-          lastPhoneCheck = now;
-          phoneBusy = true;
-          phoneDet.detect(videoRef.current)
-            .then((conf) => { if (conf >= PHONE_MIN_CONF) phoneSeenAt = performance.now(); })
-            .catch(() => {})
-            .finally(() => { phoneBusy = false; });
-        }
-        if (now - phoneSeenAt < PHONE_HOLD_MS) next = "phone";
+
         live.current.trackedMs += dt;
         if (next === "focus") live.current.focusMs += dt;
-        // not focused = tired, phone or away from the screen; alert only while the camera is tracking
-        if (cfgRef.current.enabled && alertRef.current.update(now, next !== "focus")) fireAlert();
+        // alert: distracted (the model's answer for this frame), tired, or away; not counted while unsure
+        if (cfgRef.current.enabled && next !== "noFace" && next !== "handsOnly") {
+          const notFocused = next === "away" || next === "drowsy" || r.distracted;
+          if (alertRef.current.update(nowMs, notFocused)) fireAlert();
+        }
+        if (next !== current) {
+          if ((COUNTED as string[]).includes(next)) live.current.events.push({ type: next as FocusEventType, at: Date.now() });
+          current = next;
+          setState(next);
+        }
       }
-
-      if (next !== current) {
-        if (next !== "focus") live.current.events.push({ type: next as FocusEventType, at: Date.now() });
-        current = next;
-        setState(next);
-      }
-      raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    loop();
 
+    let lastFrames = 0;
     const refresh = window.setInterval(() => {
-      const ev = live.current.events;
+      const l = live.current, ev = l.events;
+      const n = (t: FocusEventType) => ev.filter((e) => e.type === t).length;
       setShown({
-        elapsed: Date.now() - live.current.startedAt,
-        focus: live.current.focusMs,
-        phone: ev.filter((e) => e.type === "phone").length,
-        drowsy: ev.filter((e) => e.type === "drowsy").length,
-        away: ev.filter((e) => e.type === "away").length,
+        elapsed: Date.now() - l.startedAt,
+        focus: l.focusMs,
+        phone: n("phone"), drowsy: n("drowsy"), away: n("away"), distracted: n("distracted"),
         unfocused: alertRef.current.unfocusedMs(performance.now()),
         breakLeft: Math.max(0, alertRef.current.breakUntil - performance.now()),
+        frame: l.frame,
+        fps: (l.frames - lastFrames) * 2,
       });
+      lastFrames = l.frames;
     }, 500);
 
     stopRef.current = () => {
-      cancelAnimationFrame(raf);
+      stopped = true;
       window.clearInterval(refresh);
       stream?.getTracks().forEach((t) => t.stop()); // really turn the camera off
       if (videoRef.current) videoRef.current.srcObject = null;
-      landmarker?.close();
-      phoneDet?.close();
+      // let a frame that is still being analysed finish before closing the models
+      setTimeout(() => pipe?.close(), 500);
       stopRef.current = () => {};
     };
   }
@@ -235,16 +237,17 @@ export default function StudyRoom() {
     const l = live.current;
     const s = summarize(l.startedAt, Date.now(), l.camera, l.trackedMs, l.focusMs, l.events);
     setSummary(s);
+    addSession(s); // kept in this browser (numbers only)
     try {
-      // send the summary only: no video, no images
+      // the server checks the summary; it only accepts these numbers, never video or images
       const r = await fetch("/api/study-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(s),
       });
-      setSaveNote(r.ok ? null : "لم يُحفظ ملخص الجلسة.");
+      setSaveNote(r.ok ? null : "تعذّر التحقق من ملخص الجلسة، لكنه محفوظ في متصفحك.");
     } catch {
-      setSaveNote("لم يُحفظ ملخص الجلسة (لا يوجد اتصال).");
+      setSaveNote("لا يوجد اتصال، لكن الملخص محفوظ في متصفحك.");
     }
   }
 
@@ -260,7 +263,7 @@ export default function StudyRoom() {
         />
         <ul className="list-disc space-y-1 px-5 pb-5 pt-3 ps-10 text-[14px] text-muted">
           <li>الكاميرا اختيارية، وتُطفأ فعليًا عند إنهاء الجلسة.</li>
-          <li>المعالجة على جهازك. لا يُرفع فيديو ولا صور، ويُحفظ ملخص الأرقام فقط.</li>
+          <li>المعالجة على جهازك. لا يُرفع فيديو ولا صور، ويُحفظ ملخص الأرقام فقط في متصفحك.</li>
           <li>نتائج الغرفة لا تدخل في مؤشر الجاهزية ولا في ملفك، ولا تراها الشركات أو الجامعة.</li>
         </ul>
       </Card>
@@ -296,12 +299,38 @@ export default function StudyRoom() {
                   : <Badge><CameraOff className="size-3" /> بدون كاميرا</Badge>}
               </div>
               {tracking
-                ? <div aria-live="polite"><Badge tone={STATE_TONE[state]} className="px-3 py-1 text-[14px]">{STATE_LABEL[state]}</Badge></div>
+                ? (
+                  <div aria-live="polite" className="flex flex-wrap items-center gap-2">
+                    <Badge tone={STATE_TONE[state]} className="px-3 py-1 text-[14px]">{STATE_LABEL[state]}</Badge>
+                    {state === "focus" && shown.frame && REASON[shown.frame.reason] && (
+                      <span className="text-[13px] text-muted">({REASON[shown.frame.reason]})</span>
+                    )}
+                  </div>
+                )
                 : <p className="text-[13px] text-muted">بدون كاميرا نحسب وقت الجلسة فقط، ولا نقدّر التركيز.</p>}
               {tracking && (
                 <p className="text-[13px] text-muted">
-                  وقت التركيز التقديري: <span className="num">{mmss(shown.focus)}</span> · الجوال: <span className="num">{shown.phone}</span> · النعاس: <span className="num">{shown.drowsy}</span>
+                  وقت التركيز التقديري: <span className="num">{mmss(shown.focus)}</span> · الجوال: <span className="num">{shown.phone}</span> · النعاس: <span className="num">{shown.drowsy}</span> · التشتت: <span className="num">{shown.distracted}</span>
                 </p>
+              )}
+              {tracking && shown.frame?.facePresent && !shown.frame.calibrated && (
+                <p className="text-[13px] text-info">انظر للشاشة بشكل طبيعي لثوانٍ: نضبط وضعية رأسك (معايرة).</p>
+              )}
+              {tracking && shown.frame?.perclos && !shown.frame.perclos.ready && (
+                <p className="text-[13px] text-muted">قياس النعاس يبدأ بعد <span className="num">20</span> ثانية من رؤية عينيك.</p>
+              )}
+              {tracking && shown.frame && (
+                <details className="text-[12px] text-faint">
+                  <summary className="cursor-pointer">تفاصيل النماذج (للتجربة)</summary>
+                  <p className="num mt-1 leading-6" dir="ltr">
+                    P(distracted) {shown.frame.pDistracted.toFixed(2)} · {shown.frame.reason} · gaze {shown.frame.gaze} · pose {shown.frame.pose}
+                    <br />
+                    eyes {shown.frame.pClosed === null ? "-" : `P(closed) ${shown.frame.pClosed.toFixed(2)}`} · PERCLOS {shown.frame.perclos ? `${(shown.frame.perclos.perclos * 100).toFixed(1)}%` : "-"}
+                    {" "}· phone {shown.frame.phoneConf.toFixed(2)} · hand on phone {shown.frame.handObj ? "yes" : "no"} · writing {shown.frame.writing ? "yes" : "no"}
+                    <br />
+                    faces {shown.frame.faces} · hands {shown.frame.hands} · {shown.fps} fps
+                  </p>
+                </details>
               )}
               {tracking && alertCfg.enabled && shown.breakLeft > 0 && (
                 <p className="flex items-center gap-1 text-[13px] text-info">
@@ -339,6 +368,8 @@ export default function StudyRoom() {
 
       <AlertSettings settings={alertCfg} sounds={sounds} onSounds={setSounds} />
 
+      <SessionHistory />
+
       {summary && (
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold text-ink">ملخص الجلسة</h2>
@@ -350,6 +381,7 @@ export default function StudyRoom() {
             {summary.cameraUsed && <Stat label="وقت التركيز التقديري" value={mmss(summary.focusSeconds * 1000)} tone="evidence" />}
             {summary.cameraUsed && <Stat label="مرات الجوال" value={summary.phoneCount} />}
             {summary.cameraUsed && <Stat label="مرات النعاس" value={summary.drowsyCount} />}
+            {summary.cameraUsed && <Stat label="مرات التشتت" value={summary.distractedCount} />}
           </div>
           {saveNote && <p className="mt-3 text-[12px] text-faint">{saveNote}</p>}
         </Card>

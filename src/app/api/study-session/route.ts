@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 
 // Receives the session summary only. It never feeds the readiness index or the verified profile.
-// Storage is not built yet (Backend & API task): the summary is validated and returned, not saved.
+// The site has no student accounts yet, so sessions are saved in the student's own browser
+// (src/lib/sessionHistory.ts). This endpoint validates the summary and returns it; saving on the server
+// needs sign-in first (a session must belong to one student) and a database.
 
 const MAX_BODY_BYTES = 2_000; // a summary is a few numbers; anything bigger (e.g. an image) is refused
-const COUNT_FIELDS = ["trackedSeconds", "focusSeconds", "phoneCount", "drowsyCount", "awayCount"] as const;
+const COUNT_FIELDS = ["trackedSeconds", "focusSeconds", "phoneCount", "drowsyCount", "awayCount", "distractedCount"] as const;
 
 function isCount(v: unknown): v is number {
   return typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1_000_000;
@@ -46,7 +48,7 @@ export async function POST(req: Request) {
     startedAt, endedAt, cameraUsed,
     ...Object.fromEntries(COUNT_FIELDS.map((f) => [f, s[f]])),
   };
-  // TODO (Backend & API): save `summary` to a study_sessions table linked to the student only
+  // Next step once sign-in exists: save `summary` to a study_sessions table linked to the student only
   // (private, never shown to companies or universities).
   return NextResponse.json({ ok: true, stored: false, summary });
 }
