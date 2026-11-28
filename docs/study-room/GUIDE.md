@@ -16,7 +16,7 @@
 | الجزء | الملف | من وين جا |
 |---|---|---|
 | الوجه، العين، اتجاه النظر، وضعية الرأس، اليدين | `src/lib/vision/pipeline.ts` (MediaPipe) | نفس الديمو |
-| النعاس: نموذج العين + PERCLOS (60 ث، مستوى 0.30، يبدأ بعد 20 ث) | `public/models/eye_state.onnx` + `src/lib/vision/perclos.ts` | `eye_state_model.pt` |
+| النعاس: نموذج العين + PERCLOS (عتبة العين 0.50، نافذة 30 ث، مستوى 0.20، يبدأ بعد 20 ث؛ مختارة على تسجيلاتنا) | `public/models/eye_state.onnx` + `src/lib/vision/perclos.ts` | `eye_state_model.pt` |
 | الجوال: YOLO (جوال/رأس)، مرتين بالثانية في Worker | `public/models/phone_yolo11n.onnx` + `phone.worker.ts` | `best.pt` |
 | التركيز: الغابة العشوائية (22 مدخل، العتبة 0.42) + قواعد غرفة الدراسة | `public/models/focus_forest.json` + `forest.ts` + `focusRules.ts` | `focus_model_v2.joblib` |
 | التنبيه: أصوات يختارها الطالب + مدة بالثواني أو الدقائق | `src/lib/alertSounds.ts` + `focusAlert.ts` | جديد |

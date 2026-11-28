@@ -1,8 +1,9 @@
 // Time-weighted PERCLOS, the same as TimeWeightedPerclos in webcam_drowsiness.py (times in seconds).
-// Starting values from the handover document, not validated on our own recordings yet.
+// Values chosen on our own webcam recordings (8 people, leave-one-person-out), the same as
+// webcam_drowsiness.py: see drowsiness_model/evaluation/results_threshold_calibration.md in the models repo.
 
-export const PERCLOS_WINDOW_S = 60;
-export const PERCLOS_ALERT_LEVEL = 0.3;
+export const PERCLOS_WINDOW_S = 30;
+export const PERCLOS_ALERT_LEVEL = 0.2;
 export const PERCLOS_MIN_S = 20;
 
 export type PerclosState = { perclos: number; observedSeconds: number; ready: boolean; drowsy: boolean };

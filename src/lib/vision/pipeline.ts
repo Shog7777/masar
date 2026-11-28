@@ -19,7 +19,9 @@ import type { PhoneResult } from "./yolo";
 const MP_VERSION = "1.2.3"; // keep equal to the npm package version
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
 const MODELS = "https://storage.googleapis.com/mediapipe-models";
-const EYE_THRESHOLD = 0.75; // eye_state_model.pt: P(closed) >= 0.75 -> closed
+// 0.75 was chosen on MRL; on our webcam crops it missed many closed eyes, so we use the webcam value
+// (WEBCAM_EYE_THRESHOLD in webcam_drowsiness.py, results_threshold_calibration.md).
+const EYE_THRESHOLD = 0.5;
 const PHONE_EVERY_S = 0.5;
 
 export type FrameResult = {
