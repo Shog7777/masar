@@ -51,7 +51,7 @@ test("64x64 resize = PIL BILINEAR (exact pixels)", () => {
 });
 
 test("PERCLOS = TimeWeightedPerclos", () => {
-  const m = new TimeWeightedPerclos();
+  const m = new TimeWeightedPerclos(60, 0.3, 20); // the fixture was made with these values
   for (const [t, closed, perclos, observed, ready, drowsy] of fx("perclos.json")) {
     const r = m.update(closed, t);
     assert.ok(Math.abs(r.perclos - perclos) < 1e-9 && Math.abs(r.observedSeconds - observed) < 1e-9, `t=${t}`);
