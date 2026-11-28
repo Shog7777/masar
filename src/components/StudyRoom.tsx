@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BellRing, Camera, CameraOff, Clock, Coffee, ShieldCheck } from "lucide-react";
 import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui";
 import { summarize, type FocusEvent, type FocusEventType, type SessionSummary } from "@/lib/focusEvents";
-import { FocusAlert } from "@/lib/focusAlert";
+import { FocusAlert, countsAsNotFocused } from "@/lib/focusAlert";
 import {
   DEFAULT_SETTINGS, delayMs, getServerSettings, getSettings, playSound, stopSound, subscribeSettings,
   type AlertSound,
@@ -186,9 +186,10 @@ export default function StudyRoom() {
 
         live.current.trackedMs += dt;
         if (next === "focus") live.current.focusMs += dt;
-        // alert: distracted (the model's answer for this frame), tired, or away; not counted while unsure
-        if (cfgRef.current.enabled && next !== "noFace" && next !== "handsOnly") {
-          const notFocused = next === "away" || next === "drowsy" || r.distracted;
+        // alert: follows the state shown on screen (distracted for 80% of 10 s, phone, drowsy or away),
+        // so it never rings while the screen says focused; not counted while unsure
+        const notFocused = countsAsNotFocused(next);
+        if (cfgRef.current.enabled && notFocused !== null) {
           if (alertRef.current.update(nowMs, notFocused)) fireAlert();
         }
         if (next !== current) {
