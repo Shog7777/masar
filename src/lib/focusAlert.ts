@@ -4,6 +4,16 @@
 export const FOCUS_RESET_MS = 5_000;   // 5 s of focus in a row restarts the timer
 export const BREAK_MS = 5 * 60_000;    // "take a break" pauses alerts for 5 minutes
 
+/**
+ * What the alert timer sees for the state shown on screen: true = not focusing, false = focusing,
+ * null = not counted (no face yet, or only hands that are not writing).
+ * The alert follows the SHOWN state, so it can never ring while the screen says "focused".
+ */
+export function countsAsNotFocused(state: string): boolean | null {
+  if (state === "noFace" || state === "handsOnly") return null;
+  return state !== "focus";
+}
+
 export class FocusAlert {
   private since: number | null = null;       // start of the current not-focused stretch
   private focusSince: number | null = null;  // start of the current focused stretch

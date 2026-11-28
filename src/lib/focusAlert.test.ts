@@ -1,7 +1,7 @@
 // Run: node --test src/lib/focusAlert.test.ts   (Node 23.6+ runs TypeScript directly)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FocusAlert, BREAK_MS } from "./focusAlert.ts";
+import { FocusAlert, BREAK_MS, countsAsNotFocused } from "./focusAlert.ts";
 
 // feed one observation every 100 ms, like a slow camera loop
 function run(a: FocusAlert, from: number, to: number, notFocused: boolean) {
@@ -57,4 +57,17 @@ test("changing the delay mid-session takes effect", () => {
   run(a, 0, 5_000, true);
   a.delayMs = 8_000;
   assert.deepEqual(run(a, 5_100, 20_000, true), [8_000]);
+});
+
+test("the alert follows the state on screen, never rings while it shows focused", () => {
+  assert.equal(countsAsNotFocused("focus"), false);
+  for (const s of ["distracted", "phone", "drowsy", "away"]) assert.equal(countsAsNotFocused(s), true);
+  assert.equal(countsAsNotFocused("noFace"), null);
+  assert.equal(countsAsNotFocused("handsOnly"), null);
+  // the model flickers between distracted and not (under 80% of 10 s), so the screen keeps showing "focus":
+  // before the fix the raw frames reached the timer and it rang after the delay; now it stays quiet
+  const a = new FocusAlert(60_000);
+  let fired = false;
+  for (let t = 0; t <= 120_000; t += 250) fired ||= a.update(t, countsAsNotFocused("focus") as boolean);
+  assert.equal(fired, false);
 });
