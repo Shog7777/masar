@@ -142,6 +142,12 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
 @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
 
+/* Study journey: the current city pings, a previewed route marches */
+@keyframes jr-ping { from { r: 8; opacity: 0.9; } to { r: 22; opacity: 0; } }
+.jr-ping { animation: jr-ping 1.8s ease-out infinite; }
+@keyframes jr-march { to { stroke-dashoffset: -44; } }
+.jr-preview { animation: jr-march 1.2s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pulse-dot { animation: none; }
+  .rise, .pulse-dot, .jr-ping, .jr-preview { animation: none; }
 }
