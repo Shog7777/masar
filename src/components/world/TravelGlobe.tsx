@@ -55,6 +55,8 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
   const world = useRef<GlobeInstance | null>(null);
   const traveller = useRef({ t: 0 });
   const three = useRef<typeof import("three") | null>(null);
+  const plane = useRef<import("three").Group | null>(null);
+  const lastStage = useRef<GlobeStage>("idle");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -87,12 +89,26 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
         grad.addColorStop(0, "rgba(255,240,210,1)"); grad.addColorStop(0.25, "rgba(255,181,71,0.85)"); grad.addColorStop(1, "rgba(255,181,71,0)");
         g2.fillStyle = grad; g2.fillRect(0, 0, 128, 128);
         const glowTex = new THREE.CanvasTexture(glow);
-        const makeTraveller = () => {
+        // a small low-poly airplane (nose along +X, up +Y) with a warm engine glow behind it
+        const makePlane = () => {
           const grp = new THREE.Group();
-          grp.add(new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfff1d6 })));
-          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-          s.scale.set(9, 9, 1);
-          grp.add(s);
+          const white = new THREE.MeshBasicMaterial({ color: 0xf4f1ea });
+          const amber = new THREE.MeshBasicMaterial({ color: 0xffb547 });
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 2.6, 10), white);
+          body.rotation.z = Math.PI / 2;
+          const nose = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 10), white);
+          nose.rotation.z = -Math.PI / 2; nose.position.x = 1.6;
+          const wing = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, 2.8), white);
+          wing.position.x = 0.15;
+          const tail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 1.1), white);
+          tail.position.x = -1.1;
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.6, 0.05), amber);
+          fin.position.set(-1.1, 0.3, 0);
+          const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+          glowS.scale.set(5, 5, 1); glowS.position.x = -1.6;
+          grp.add(body, nose, wing, tail, fin, glowS);
+          grp.scale.setScalar(1.15);
+          grp.visible = false;
           return grp;
         };
 
@@ -116,9 +132,10 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
           // route: the same arc twice — dotted for the whole way, lit from the start up to the progress
           .arcStartLat("startLat").arcStartLng("startLng").arcEndLat("endLat").arcEndLng("endLng").arcAltitude("alt")
           .arcColor("color").arcStroke("stroke").arcDashLength("dash").arcDashGap("gap").arcDashInitialGap(0)
-          .arcDashAnimateTime("anim").arcsTransitionDuration(0).arcCurveResolution(128)
-          // the travelling light
-          .objectLat("lat").objectLng("lng").objectAltitude("alt").objectThreeObject(makeTraveller);
+          .arcDashAnimateTime("anim").arcsTransitionDuration(0).arcCurveResolution(128);
+        // the plane lives in the scene directly, so it can be turned to face along the route
+        plane.current = makePlane();
+        w.scene().add(plane.current);
         const c = w.controls();
         c.autoRotate = true; c.autoRotateSpeed = 0.35; c.enableDamping = true; c.minDistance = 130; c.maxDistance = 520;
         w.pointOfView({ lat: 22, lng: 45, altitude: 2.6 }, 0);
@@ -158,20 +175,33 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
     w.htmlElementsData(labels.map((l) => ({ lat: l.lat, lng: l.lon, name: l.name, role: l.role })));
     w.ringsData(labels.map((l) => ({ lat: l.lat, lng: l.lon, big: stage === "arrived" && l.role === "to" })));
     const c = w.controls();
+    const timers: number[] = [];
+    const later = (fn: () => void, t: number) => timers.push(window.setTimeout(fn, reduce ? 0 : t));
+    const takingOff = stage === "journey" && lastStage.current === "picking";
+    lastStage.current = stage;
     if (from && to && stage !== "arrived") {
       c.autoRotate = false;
       const [lat, lng] = along(from, to, 0.5);
       const alt = Math.min(2.3, Math.max(0.8, 0.55 + distanceKm(from, to) / 5200));
-      w.pointOfView({ lat, lng, altitude: alt }, ms);
+      if (takingOff) {
+        // take-off: pull back to reveal the whole planet, then swing over to the route
+        w.pointOfView({ lat: from.lat, lng: from.lon, altitude: 3 }, reduce ? 0 : 1400);
+        later(() => w.pointOfView({ lat, lng, altitude: alt }, 2400), 1450);
+      } else {
+        w.pointOfView({ lat, lng, altitude: alt }, ms);
+      }
     } else if (stage === "arrived" && to) {
       c.autoRotate = false;
-      w.pointOfView({ lat: to.lat, lng: to.lon, altitude: 0.5 }, reduce ? 0 : 3000);
+      // arrival: follow to the destination, then a slow dive towards it
+      w.pointOfView({ lat: to.lat, lng: to.lon, altitude: 1.4 }, reduce ? 0 : 1600);
+      later(() => w.pointOfView({ lat: to.lat, lng: to.lon, altitude: 0.35 }, 2600), 1650);
     } else if (from) {
       c.autoRotate = false;
       w.pointOfView({ lat: from.lat, lng: from.lon, altitude: 1.4 }, ms);
     } else {
       c.autoRotate = !reduce;
     }
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [ready, from, to, stage]);
 
   // ---- the traveller and the lit trail glide to the new progress
@@ -179,7 +209,7 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
     const w = world.current;
     if (!w || !ready) return;
     if (!from || !to || stage === "picking" || stage === "idle") {
-      w.objectsData([]);
+      if (plane.current) plane.current.visible = false;
       w.arcsData(from && to ? [arcOf(from, to, { color: ["rgba(169,156,255,0.35)", "rgba(169,156,255,1)"], stroke: 0.5, dash: 0.06, gap: 0.03, anim: 1800 })] : []);
       traveller.current.t = 0;
       return;
@@ -193,9 +223,20 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
     const curve = new T.CubicBezierCurve3(vec(from.lat, from.lon, 0), vec(m1[0], m1[1], 1.5 * h), vec(m2[0], m2[1], 1.5 * h), vec(to.lat, to.lon, 0));
     const route = arcOf(from, to, { color: ["rgba(169,156,255,0.25)", "rgba(169,156,255,0.85)"], stroke: 0.3, dash: 0.015, gap: 0.012, anim: 0 });
     const trail = arcOf(from, to, { color: ["rgba(255,181,71,0.55)", "rgba(255,226,170,1)"], stroke: 0.9, dash: 0.0001, gap: 2, anim: 0 });
+    const pl = plane.current;
     const draw = (t: number) => {
-      const g = w.toGeoCoords(curve.getPointAt(Math.min(1, Math.max(0, t))));
-      w.objectsData([{ lat: g.lat, lng: g.lng, alt: g.altitude + 0.002 }]);
+      const k = Math.min(0.999, Math.max(0.001, t));
+      if (pl) {
+        // nose along the route, wings level with the ground below
+        const pos = curve.getPointAt(k);
+        const f = curve.getTangentAt(k).normalize();
+        const up = pos.clone().normalize();
+        const r = f.clone().cross(up).normalize();
+        const u2 = r.clone().cross(f).normalize();
+        pl.position.copy(pos.clone().add(up.clone().multiplyScalar(0.6)));
+        pl.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(f, u2, r));
+        pl.visible = true;
+      }
       trail.dash = Math.max(t, 0.0001);
       w.arcsData([route, trail]);
     };

@@ -44,14 +44,17 @@ export function along(a: Place, b: Place, t: number): [number, number] {
 }
 
 export type Journey = { from: Place; to: Place; est: Estimate; startFocus: number; startedAt: number };
-export type Trip = { from: Place; to: Place; km: number; hours: number; mode: Mode; arrivedAt: number };
+export type Trip = { from: Place; to: Place; km: number; hours: number; mode: Mode; startedAt?: number; arrivedAt: number };
+/** Time spent studying while staying in a country (focus seconds, "to" open while still there). */
+export type Stay = { code: string; from: number; to: number | null };
 export type TravelState = {
   home: Place | null;            // where the student is now (start of the next journey)
   journey: Journey | null;
   history: Trip[];               // newest first
   demoSeconds: number;           // try-mode hours, apart from real focus time
+  stays: Stay[];                 // study done in each country after arriving: unlocks its landmarks
 };
-export const EMPTY_TRAVEL: TravelState = { home: null, journey: null, history: [], demoSeconds: 0 };
+export const EMPTY_TRAVEL: TravelState = { home: null, journey: null, history: [], demoSeconds: 0, stays: [] };
 
 export function progress(s: TravelState, totalFocus: number) {
   const j = s.journey;
@@ -60,15 +63,19 @@ export function progress(s: TravelState, totalFocus: number) {
 }
 
 export function begin(s: TravelState, from: Place, to: Place, totalFocus: number, now = Date.now()): TravelState {
-  return { ...s, home: from, journey: { from, to, est: estimate(from, to), startFocus: totalFocus, startedAt: now } };
+  // leaving: the current stay ends, its study time stays with that country
+  const stays = s.stays.map((x) => (x.to === null ? { ...x, to: totalFocus } : x));
+  return { ...s, home: from, stays, journey: { from, to, est: estimate(from, to), startFocus: totalFocus, startedAt: now } };
 }
 
 /** On arrival: the destination becomes home, the trip goes to history. */
 export function settleTravel(s: TravelState, totalFocus: number, now = Date.now()): TravelState {
   const j = s.journey;
   if (!j || progress(s, totalFocus) < 1) return s;
-  const trip: Trip = { from: j.from, to: j.to, km: j.est.km, hours: j.est.hours, mode: j.est.mode, arrivedAt: now };
-  return { ...s, home: j.to, journey: null, history: [trip, ...s.history].slice(0, 100) };
+  const trip: Trip = { from: j.from, to: j.to, km: j.est.km, hours: j.est.hours, mode: j.est.mode, startedAt: j.startedAt, arrivedAt: now };
+  const landed = j.startFocus + j.est.hours * 3600; // time beyond the flight already counts as exploring
+  const stays = [...s.stays.map((x) => (x.to === null ? { ...x, to: landed } : x)), { code: j.to.countryCode, from: landed, to: null }];
+  return { ...s, home: j.to, journey: null, stays, history: [trip, ...s.history].slice(0, 100) };
 }
 
 /** Countries reached (one badge each), oldest first. */
@@ -78,6 +85,20 @@ export function badges(s: TravelState) {
     if (!seen.has(t.to.countryCode)) seen.set(t.to.countryCode, { code: t.to.countryCode, country: t.to.country, at: t.arrivedAt });
   }
   return [...seen.values()];
+}
+
+// ---------------------------------------------------------------- exploring a country
+export const LANDMARK_STEP_H = 0.5; // every 30 min of verified study in a country uncovers one more place
+
+/** Verified study time spent in a country after arriving there, in seconds. */
+export function secondsIn(s: TravelState, code: string, totalFocus: number) {
+  return s.stays.filter((x) => x.code === code).reduce((a, x) => a + Math.max(0, (x.to ?? totalFocus) - x.from), 0);
+}
+
+/** How many of a country's places are open: the first on arrival, then one per 30 min of study there. */
+export function unlockedCount(s: TravelState, code: string, totalFocus: number, of: number) {
+  if (!s.history.some((t) => t.to.countryCode === code)) return 0;
+  return Math.min(of, 1 + Math.floor(secondsIn(s, code, totalFocus) / (LANDMARK_STEP_H * 3600)));
 }
 
 // ---------------------------------------------------------------- browser store
@@ -94,7 +115,8 @@ function read(): TravelState {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null");
     cache = v && typeof v === "object"
       ? { home: isPlace(v.home) ? v.home : null, journey: v.journey && isPlace(v.journey.from) && isPlace(v.journey.to) ? v.journey : null,
-          history: Array.isArray(v.history) ? v.history : [], demoSeconds: Number(v.demoSeconds) || 0 }
+          history: Array.isArray(v.history) ? v.history : [], demoSeconds: Number(v.demoSeconds) || 0,
+          stays: Array.isArray(v.stays) ? v.stays : [] }
       : EMPTY_TRAVEL;
   } catch {
     cache = EMPTY_TRAVEL;
