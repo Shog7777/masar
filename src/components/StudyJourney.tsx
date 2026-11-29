@@ -83,8 +83,8 @@ export default function StudyJourney() {
     if (next === state) return;
     saveJourney(next);
     const city = next.current;
-    const t = window.setTimeout(() => setLanded(city), 0);
-    return () => window.clearTimeout(t);
+    // not cancelled on re-run: saving the arrival re-runs this effect, and the celebration must still show
+    window.setTimeout(() => setLanded(city), 0);
   }, [state, total]);
 
   // on a phone the map zooms in on the current route, so names stay readable

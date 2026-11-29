@@ -148,6 +148,20 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
 @keyframes jr-march { to { stroke-dashoffset: -44; } }
 .jr-preview { animation: jr-march 1.2s linear infinite; }
 
+/* Study around the world: globe labels, loader and hub emblems */
+.globe-label { transform: translate(-50%, -150%); white-space: nowrap; font-family: var(--font-sans); font-size: 13px; font-weight: 700;
+  color: #F2F3FA; padding: 2px 10px; border-radius: 999px; background: rgb(11 16 48 / 0.72); border: 1px solid rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(6px); pointer-events: none; }
+.globe-label-to { color: #0B1030; background: #FFB547; border-color: #FFB547; }
+@keyframes globe-spin { to { transform: rotate(360deg); } }
+.globe-loader { width: 56px; height: 56px; border-radius: 50%; border: 3px solid rgb(255 255 255 / 0.12); border-top-color: #FFB547; animation: globe-spin 0.9s linear infinite; }
+@keyframes hub-dash { to { stroke-dashoffset: -60; } }
+.hub-link { stroke-dasharray: 6 8; animation: hub-dash 1.6s linear infinite; }
+@keyframes hub-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.hub-pulse { animation: hub-pulse 1.8s ease-in-out infinite; } .hub-pulse-2 { animation-delay: 0.9s; }
+.hub-node { animation: hub-pulse 2.4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pulse-dot, .jr-ping, .jr-preview { animation: none; }
+  .rise, .pulse-dot, .jr-ping, .jr-preview, .hub-link, .hub-pulse, .hub-node { animation: none; }
+  .globe-loader { animation-duration: 3s; }
 }
