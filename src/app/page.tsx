@@ -68,18 +68,19 @@ export default function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(70%_60%_at_50%_30%,#000,transparent)]" />
-        <div className="pointer-events-none absolute -top-40 left-1/2 size-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(99_102_241/0.35),transparent)]" />
-        <div className="pointer-events-none absolute -left-40 top-40 size-[500px] rounded-full bg-[radial-gradient(closest-side,rgb(139_92_246/0.25),transparent)]" />
+        {/* night atlas: contour lines, a lamp glow, and the path a student walks */}
+        <div className="atlas-contours pointer-events-none absolute inset-0 [mask-image:radial-gradient(80%_70%_at_50%_40%,#000,transparent)]" />
+        <div className="pointer-events-none absolute -top-48 right-[8%] size-[760px] rounded-full bg-[radial-gradient(closest-side,rgb(255_181_71/0.20),transparent)]" />
+        <div className="pointer-events-none absolute -left-40 top-56 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(143_162_255/0.18),transparent)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-24 pt-16 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
           <div className="rise">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[13px] text-muted">
               <ShieldCheck className="size-4 text-evidence" /> منصة المهارات المثبتة بالأدلة
             </span>
-            <h1 className="mt-6 text-4xl font-bold leading-[1.25] md:text-[56px]">
+            <h1 className="mt-6 font-display text-[40px] font-bold leading-[1.2] md:text-[64px]">
               تعلّم مهارة حقيقية،
               <br />
-              <span className="text-[#a5b4fc]">أثبتها بالأدلة</span>،
+              <span className="text-lamp">أثبتها بالأدلة</span>،
               <br />
               واكسب من مشروعك الأول.
             </h1>
@@ -87,17 +88,25 @@ export default function Landing() {
               مسلك يحوّل تعلّمك إلى ملف مهارات تراه الشركات بأدلته، ويبني لك مؤشر جاهزية يوضّح أين تقف، ثم يطابقك مع مشاريع مدفوعة قبل التخرّج.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/onboarding" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gradient-to-l from-primary to-primary-2 px-6 text-[15px] font-semibold text-[#0a0e23] shadow-[0_12px_40px_-10px_var(--primary)] transition hover:brightness-110">
+              <Link href="/onboarding" className="inline-flex h-12 items-center gap-2 rounded-xl bg-lamp px-6 text-[15px] font-semibold text-[#0a0e23] shadow-[0_12px_40px_-10px_var(--lamp)] transition hover:brightness-110">
                 ابدأ كطالب <ArrowLeft className="size-4" />
               </Link>
               <Link href="/company/post" className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 text-[15px] font-semibold text-ink hover:bg-white/10">
                 <Building2 className="size-4" /> انشر مشروعًا كشركة
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
-              {["تعلّم", "أثبت", "طابِق", "اكسب", "توظَّف"].map((s, i) => (
-                <span key={s} className="flex items-center gap-2">{i > 0 && <span className="text-faint">←</span>}{s}</span>
-              ))}
+            {/* the path in five stops, drawn right to left */}
+            <div className="mt-10 max-w-xl">
+              <svg viewBox="0 0 560 70" className="h-auto w-full" aria-hidden="true">
+                <path d="M540 40 C 470 10, 420 60, 350 38 S 230 12, 170 40 S 70 62, 20 30" fill="none" stroke="#8FA2FF" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="1 8" strokeLinecap="round" />
+                <path d="M540 40 C 470 10, 420 60, 350 38 S 230 12, 170 40 S 70 62, 20 30" fill="none" stroke="#FFB547" strokeWidth="3" strokeLinecap="round" className="route-draw" style={{ ["--len" as string]: 640 }} />
+                {[[540, 40], [415, 34], [290, 28], [158, 42], [20, 30]].map(([x, y], i) => (
+                  <circle key={i} cx={x} cy={y} r={i === 4 ? 8 : 5.5} fill={i === 4 ? "#FFB547" : "#0B1030"} stroke="#FFB547" strokeWidth="2.5" className="node-pop" style={{ animationDelay: `${0.3 + i * 0.4}s` }} />
+                ))}
+              </svg>
+              <div className="mt-1 grid grid-cols-5 text-center text-[13px] text-muted">
+                {["تعلّم", "أثبت", "طابِق", "اكسب", "توظَّف"].map((st, i) => <span key={st} className={i === 4 ? "font-semibold text-lamp" : ""}>{st}</span>)}
+              </div>
             </div>
           </div>
 
@@ -132,7 +141,7 @@ export default function Landing() {
       {/* Journey */}
       <section id="how" className="border-y border-white/5 bg-surface/40 py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <h2 className="text-3xl font-bold">رحلة واحدة تتجدّد مع كل مشروع</h2>
+          <h2 className="font-display text-[34px] font-bold">رحلة واحدة تتجدّد مع كل مشروع</h2>
           <p className="mt-2 max-w-2xl text-muted">كل تقييم من شركة يعود إلى مؤشر جاهزيتك ويحدّث مهاراتك، فتبدأ الدورة التالية من مستوى أعلى.</p>
           <div className="mt-10 grid gap-4 md:grid-cols-4">
             {JOURNEY.map((p, i) => (
@@ -154,7 +163,7 @@ export default function Landing() {
       <section className="py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 md:px-8 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="text-3xl font-bold leading-snug">الشهادة تقول إنك حضرت.<br /><span className="text-primary">الدليل يثبت أنك تستطيع.</span></h2>
+            <h2 className="font-display text-[34px] font-bold leading-snug">الشهادة تقول إنك حضرت.<br /><span className="text-primary">الدليل يثبت أنك تستطيع.</span></h2>
             <p className="mt-4 text-muted">كل نسبة في ملفك تُفتح على الأدلة التي بُنيت منها، ومن قيّمها، وهل أُنجزت بمساعدة أم باستقلال.</p>
           </div>
           <div className="overflow-hidden rounded-3xl border border-white/10">
@@ -173,7 +182,7 @@ export default function Landing() {
       {/* Innovations */}
       <section className="pb-24">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <h2 className="text-3xl font-bold">خمسة ابتكارات تجعل المهارة قابلة للقياس</h2>
+          <h2 className="font-display text-[34px] font-bold">خمسة ابتكارات تجعل المهارة قابلة للقياس</h2>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {INNOVATIONS.map((x) => (
               <div key={x.t} className={`group relative overflow-hidden rounded-3xl border border-white/10 bg-surface p-7 transition hover:border-primary/40 ${x.span}`}>
@@ -196,7 +205,7 @@ export default function Landing() {
       <section className="border-y border-white/5 bg-surface/40 py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 md:px-8 lg:grid-cols-2">
           <div>
-            <h2 className="text-3xl font-bold">الذكاء الاصطناعي يساعدك، ولا يحلّ عنك.</h2>
+            <h2 className="font-display text-[34px] font-bold">الذكاء الاصطناعي يساعدك، ولا يحلّ عنك.</h2>
             <ul className="mt-6 space-y-3 text-[15px]">
               {["يشرح المفاهيم ويعطي تلميحات بثلاثة مستويات", "يساعد في فهم الأخطاء ومراجعة طريقتك", "لا يكتب الحل ولا يكشف بيانات الشركات", "كل تفاعل مسجّل ويظهر كسياق — لا كعقوبة"].map((t) => (
                 <li key={t} className="flex items-center gap-3 text-muted"><CheckCircle2 className="size-5 text-evidence" />{t}</li>
@@ -263,7 +272,7 @@ export default function Landing() {
       {/* Universities */}
       <section id="universities" className="border-y border-white/5 bg-surface/40 py-20">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <div className="flex items-center gap-3"><GraduationCap className="size-7 text-primary" /><h2 className="text-3xl font-bold">للجامعات: قِس جاهزية طلابك قبل التخرّج</h2></div>
+          <div className="flex items-center gap-3"><GraduationCap className="size-7 text-primary" /><h2 className="font-display text-[34px] font-bold">للجامعات: قِس جاهزية طلابك قبل التخرّج</h2></div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {[
               { t: "جاهزية كل دفعة", d: "توزيع المهارات ونقاط الضعف المشتركة لكل مسار، مبنية على أدلة لا على درجات مقررات." },
@@ -277,7 +286,7 @@ export default function Landing() {
       {/* Tracks */}
       <section id="tracks" className="py-24">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <h2 className="text-3xl font-bold">أربعة مسارات مهنية</h2>
+          <h2 className="font-display text-[34px] font-bold">أربعة مسارات مهنية</h2>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TRACKS.map((t) => (
               <Link key={t.t} href="/student/learn" className="group rounded-3xl border border-white/10 bg-surface p-6 transition hover:-translate-y-1 hover:border-primary/40">

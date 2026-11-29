@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono, Reem_Kufi } from "next/font/google";
 import "./globals.css";
 
 const arabic = IBM_Plex_Sans_Arabic({
@@ -7,6 +7,8 @@ const arabic = IBM_Plex_Sans_Arabic({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-arabic",
 });
+// display face for titles: a Kufi with the geometry of map lettering
+const display = Reem_Kufi({ subsets: ["arabic"], weight: ["500", "600", "700"], variable: "--font-display-ar" });
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code" });
 
@@ -21,7 +23,7 @@ const themeScript = `try{var t=localStorage.getItem('maslak-theme');if(t)documen
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ar" dir="rtl" data-theme="light" suppressHydrationWarning
-      className={`${arabic.variable} ${latin.variable} ${code.variable}`}>
+      className={`${arabic.variable} ${display.variable} ${latin.variable} ${code.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

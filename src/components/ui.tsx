@@ -169,11 +169,16 @@ export function PageHeader({ eyebrow, title, subtitle, actions }: {
   eyebrow?: React.ReactNode; title: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="rise mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        {eyebrow && <div className="mb-1 text-[13px] font-medium text-primary">{eyebrow}</div>}
-        <h1 className="text-2xl font-bold text-ink md:text-[28px]">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-[15px] text-muted">{subtitle}</p>}
+        {/* a short route mark: every page is a stop on the student's path */}
+        <div className="mb-2 flex items-center gap-2 text-[13px] font-medium text-lamp">
+          <span className="size-2 rounded-full bg-lamp shadow-[0_0_0_4px_var(--lamp-soft)]" />
+          <span className="route-dots h-1 w-8 text-lamp/60" />
+          {eyebrow && <span>{eyebrow}</span>}
+        </div>
+        <h1 className="font-display text-[28px] font-bold leading-tight text-ink md:text-[36px]">{title}</h1>
+        {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

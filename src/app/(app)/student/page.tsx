@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, CalendarClock, Target, Wallet, Briefcase, Gauge, FlaskConical, KanbanSquare, Sparkles, Lock } from "lucide-react";
-import { Card, CardHeader, Badge, Button, Progress, Ring, PageHeader, SkillChip, matchTone, DemoNote, StrengthBadge } from "@/components/ui";
+import { Card, CardHeader, Badge, Button, Progress, Ring, SkillChip, matchTone, DemoNote, StrengthBadge } from "@/components/ui";
 import { Radar } from "@/components/charts";
-import { JourneyRail } from "@/components/journey";
+import { PathRoute } from "@/components/atlas/PathHero";
+import StudyWorldTeaser from "@/components/atlas/StudyWorldTeaser";
 import { skills, levels, readiness, matches, eligibleRoles, earnings, recentEvidence, PREV_LEVELS, SARA } from "@/lib/sara";
 import { trackReadiness, eligibleRoleCount, TYPE_SHORT } from "@/lib/scoring";
 import { PROJECTS, PAYOUTS } from "@/lib/data";
@@ -18,19 +19,33 @@ export default function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="الأحد، 27 سبتمبر"
-        title="مساء الخير، سارة"
-        subtitle={<>أنتِ في مرحلة «مشروع حقيقي» ضمن فريق «لوحة المبيعات». آخر دليل أُضيف إلى ملفك قبل <span className="num">{daysAgo(lastEvidence.date)}</span> أيام.</>}
-        actions={<>
-          <Badge tone="primary">{SARA.track}</Badge>
-          <Badge><span className="num">{SARA.hours}</span> ساعة أسبوعيًا</Badge>
-        </>}
-      />
+      {/* the night-atlas hero: greeting, the student's route, and a window onto her study world */}
+      <section className="atlas-night rise relative overflow-hidden rounded-[24px] p-6 shadow-float md:p-8">
+        <div className="atlas-contours pointer-events-none absolute inset-0" />
+        <div className="relative grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+          <div className="flex flex-col">
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="font-medium text-[#FFB547]">الأحد، 27 سبتمبر</span>
+              <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[#C9D2FF]">{SARA.track}</span>
+              <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-[#C9D2FF]"><span className="num">{SARA.hours}</span> ساعة أسبوعيًا</span>
+            </div>
+            <h1 className="mt-3 font-display text-[32px] font-bold leading-tight text-white md:text-[42px]">مساء الخير، سارة</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-[#B9BEDD]">
+              أنتِ في مرحلة «مشروع حقيقي» ضمن فريق «لوحة المبيعات». آخر دليل أُضيف إلى ملفك قبل <span className="num text-white">{daysAgo(lastEvidence.date)}</span> أيام.
+            </p>
+            <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-4 pb-4 pt-2">
+              <div className="flex items-center justify-between pt-2 text-[12px] text-[#A6ACCD]">
+                <span>رحلتك · الدورة <span className="num text-white">4</span></span>
+                <span>كل تقييم يحدّث مؤشر جاهزيتك</span>
+              </div>
+              <PathRoute current="مشروع حقيقي" />
+            </div>
+          </div>
+          <StudyWorldTeaser />
+        </div>
+      </section>
 
-      <JourneyRail current="مشروع حقيقي" cycle={4} />
-
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         {/* Next best step */}
         <Card className="relative overflow-hidden xl:col-span-2">
           <div className="twin-glow pointer-events-none absolute -left-24 -top-24 size-72 opacity-70" />
@@ -116,7 +131,7 @@ export default function StudentDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         {/* Current project */}
         <Card className="xl:col-span-1">
           <CardHeader icon={<KanbanSquare className="size-[18px]" />} title="مشروعك الحالي" subtitle="لوحة المبيعات · نخلة للتجزئة" />
@@ -159,7 +174,7 @@ export default function StudentDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader icon={<FlaskConical className="size-[18px]" />} title="أحدث الأدلة" subtitle="كل دليل يوضح من قيّمه وفي أي ظروف" action={<Link href="/student/profile" className="text-[13px] font-medium text-primary hover:underline">كل الأدلة</Link>} />
           <div className="divide-y divide-line px-5 pb-2">
