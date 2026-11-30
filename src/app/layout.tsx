@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono, Reem_Kufi } from "next/font/google";
+import { Alexandria, IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const arabic = IBM_Plex_Sans_Arabic({
@@ -7,8 +7,8 @@ const arabic = IBM_Plex_Sans_Arabic({
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-arabic",
 });
-// display face for titles: a Kufi with the geometry of map lettering
-const display = Reem_Kufi({ subsets: ["arabic"], weight: ["500", "600", "700"], variable: "--font-display-ar" });
+// display face for titles: Alexandria, a clear modern Arabic that holds up at large sizes
+const display = Alexandria({ subsets: ["arabic"], weight: ["500", "600", "700", "800"], variable: "--font-display-ar" });
 const latin = Inter({ subsets: ["latin"], variable: "--font-latin" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code" });
 

@@ -105,7 +105,7 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
           const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.6, 0.05), amber);
           fin.position.set(-1.1, 0.3, 0);
           const glowS = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-          glowS.scale.set(5, 5, 1); glowS.position.x = -1.6;
+          glowS.scale.set(2.2, 2.2, 1); glowS.position.x = -1.7; glowS.material.opacity = 0.75;
           grp.add(body, nose, wing, tail, fin, glowS);
           grp.scale.setScalar(1.15);
           grp.visible = false;
@@ -116,7 +116,11 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
           .backgroundImageUrl("/globe/night-sky.png")
           .globeMaterial(material)
           .showAtmosphere(true).atmosphereColor("#8FB4FF").atmosphereAltitude(0.2)
-          .onZoom(({ lng, lat }) => material.uniforms.globeRotation.value.set(lng, lat))
+          .onZoom(({ lng, lat, altitude }) => {
+            material.uniforms.globeRotation.value.set(lng, lat);
+            // keep the plane about the same size on screen however far the camera is
+            plane.current?.scale.setScalar(1.15 * Math.min(3.2, Math.max(1, altitude / 0.8)));
+          })
           // cities: pulsing rings + names
           .ringColor(() => (t: number) => `rgba(255,181,71,${1 - t})`)
           .ringMaxRadius((d: object) => (d as { big?: boolean }).big ? 7 : 3.2)
