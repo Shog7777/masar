@@ -95,8 +95,8 @@ export function Wizard() {
                   <Field label="الجامعة"><input placeholder="اسم الجامعة" className={INPUT} /></Field>
                   <Field label="التخصص"><input placeholder="مثال: نظم المعلومات" className={INPUT} /></Field>
                 </div>
-                <Field label="البريد الجامعي"><input type="email" dir="ltr" placeholder="name@university.edu.sa" className={cn(INPUT, "text-left")} /></Field>
-                <p className="flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> نموذج أولي: لا يُنشأ حساب حقيقي ولا تُحفظ أي بيانات.</p>
+                <Field label="البريد الإلكتروني"><input type="email" dir="ltr" placeholder="name@gmail.com" autoComplete="email" className={cn(INPUT, "text-left")} /></Field>
+                <p className="flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> {cloudEnabled ? "بريدك الشخصي يكفي. تنشئ الحساب في آخر خطوة." : "نموذج أولي: لا يُنشأ حساب حقيقي ولا تُحفظ أي بيانات."}</p>
               </div>
             </Section>
           )}
