@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, Orbit, FileCheck2, Briefcase, Users, Wallet,
-  Building2, FilePlus2, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
+  Building2, FilePlus2, ClipboardList, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
   Gauge, Scale, ScrollText, Library, Timer, Earth,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
-import { Avatar } from "./ui";
+import { Account, useAuth } from "./account";
 
 type Item = { href: string; label: string; icon: typeof LayoutDashboard };
 type Group = { title?: string; items: Item[] };
@@ -47,10 +47,12 @@ const ADMIN_NAV: Item[] = [
   { href: "/admin/weights", label: "أوزان التقييم", icon: Scale },
   { href: "/admin/ai-logs", label: "سجلات المساعد", icon: ScrollText },
   { href: "/admin/content", label: "المسارات والمستخدمون", icon: Library },
+  { href: "/admin/eval", label: "تقييم غرفة الدراسة", icon: ClipboardList },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const signedIn = Boolean(useAuth().session);
   const role = path.startsWith("/company") ? "company" : path.startsWith("/admin") ? "admin" : "student";
   const groups: Group[] = role === "company" ? [{ items: COMPANY_NAV }] : role === "admin" ? [{ items: ADMIN_NAV }] : STUDENT_NAV;
   const nav = groups.flatMap((g) => g.items);
@@ -124,23 +126,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <kbd className="ltr absolute left-3 top-1/2 -translate-y-1/2 rounded-md border border-line bg-surface px-1.5 text-[11px] text-faint">Ctrl K</kbd>
             </div>
             <div className="flex-1 md:hidden" />
-            <div className="flex items-center rounded-xl border border-line bg-surface-2 p-1 text-[13px]" role="tablist" aria-label="نوع الحساب (للعرض التجريبي)">
+            {!signedIn && <div className="flex items-center rounded-xl border border-line bg-surface-2 p-1 text-[13px]" role="tablist" aria-label="نوع الحساب (للعرض التجريبي)">
               {ROLES.map((r) => (
                 <Link key={r.id} href={r.href} className={cn("rounded-lg px-3 py-1.5 transition", role === r.id ? "bg-surface font-semibold text-ink shadow-soft" : "text-muted")}>{r.label}</Link>
               ))}
-            </div>
+            </div>}
             <ThemeToggle />
             <button aria-label="الإشعارات" className="relative grid size-10 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-ink">
               <Bell className="size-[18px]" />
               <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-risk ring-2 ring-surface" />
             </button>
-            <div className="hidden items-center gap-2.5 md:flex">
-              <Avatar initials={who.i} color={who.c} />
-              <div className="leading-tight">
-                <div className="text-[13px] font-semibold text-ink">{who.n}</div>
-                <div className="text-[11px] text-muted">{who.d}</div>
-              </div>
-            </div>
+            <Account demo={who} />
           </div>
           {/* Mobile nav */}
           <nav className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden">

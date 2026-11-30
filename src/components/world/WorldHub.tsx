@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, UserCheck } from "lucide-react";
 
 /** The three ways to study around the world. Each has its own drawn emblem; the travel one is live. */
 export default function WorldHub() {
@@ -49,7 +49,7 @@ export default function WorldHub() {
       </Link>
 
       {/* 3. Academic match */}
-      <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-card border border-line p-6"
+      <Link href="/student/study-world/match" className="group relative flex min-h-[380px] flex-col overflow-hidden rounded-card border border-line p-6 transition hover:-translate-y-0.5"
         style={{ background: "radial-gradient(120% 90% at 50% 15%, #3A2A72 0%, #1A1440 60%, #0E0A26 100%)" }}>
         <svg viewBox="0 0 240 200" className="mx-auto h-48 w-full" aria-hidden="true">
           {[[60, 70], [180, 70], [70, 150], [170, 150]].map(([x, y], i) => (
@@ -59,11 +59,12 @@ export default function WorldHub() {
           <path d="M92 104 L120 90 L148 104 L120 118 Z" fill="#C4B5FD" /><path d="M104 110 v14 q16 10 32 0 v-14" fill="none" stroke="#C4B5FD" strokeWidth="3" />
         </svg>
         <div className="mt-auto">
-          <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#C4B5FD]"><Lock className="size-3.5" /> قريبًا · يحتاج تسجيل الدخول</p>
+          <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#C4B5FD]"><UserCheck className="size-3.5" /> متاح الآن · بحسابك</p>
           <h2 className="mt-1 text-[22px] font-bold text-[#F3EEFF]">زميل من مقررك أو تخصصك</h2>
           <p className="mt-1.5 text-[14px] leading-6 text-[#CBC2EE]">نطابقك مع طلاب يدرسون نفس المقرر أو التخصص، وأوقاتهم تناسب وقتك.</p>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#C4B5FD]">ابحث عن زميل <ArrowLeft className="size-4 transition group-hover:-translate-x-1" /></span>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }

@@ -15,6 +15,8 @@ import { addSession } from "@/lib/sessionHistory";
 import AlertSettings from "@/components/AlertSettings";
 import SessionHistory from "@/components/SessionHistory";
 import type { FrameResult, StudyPipeline } from "@/lib/vision/pipeline";
+import { LABELS, type EvalRow, type TrueLabel } from "@/lib/evalReport";
+import EvalResult from "@/components/EvalResult";
 import { AWAY_S, FocusWindow } from "@/lib/vision/focusRules";
 
 const PHONE_HOLD_S = 1.5; // keep "phone" for a moment after the last sighting, so the label does not flicker
@@ -62,6 +64,13 @@ export default function StudyRoom() {
   const [alertOpen, setAlertOpen] = useState(false);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [saveNote, setSaveNote] = useState<string | null>(null);
+  // evaluation mode (for the project team): the student marks what she is really doing; every frame is logged
+  const [evalOn, setEvalOn] = useState(false);
+  const [label, setLabel] = useState<TrueLabel>("focused");
+  const labelRef = useRef<TrueLabel>("focused");
+  const evalRows = useRef<EvalRow[]>([]);
+  const [evalDone, setEvalDone] = useState<EvalRow[] | null>(null);
+  const evalOnRef = useRef(false);
 
   // values updated every frame live in refs; the screen is refreshed twice a second
   const live = useRef({
@@ -80,6 +89,7 @@ export default function StudyRoom() {
     alertRef.current.delayMs = delayMs(alertCfg);
   }, [alertCfg]);
   useEffect(() => { soundsRef.current = sounds; }, [sounds]);
+  useEffect(() => { evalOnRef.current = evalOn; }, [evalOn]);
 
   function fireAlert() {
     const list = soundsRef.current;
@@ -111,6 +121,8 @@ export default function StudyRoom() {
     setSummary(null);
     setSaveNote(null);
     setAlertOpen(false);
+    setEvalDone(null);
+    evalRows.current = [];
     alertRef.current = new FocusAlert(delayMs(cfgRef.current));
     setStarting(true);
     live.current = { startedAt: Date.now(), trackedMs: 0, focusMs: 0, events: [], camera: false, frame: null, frames: 0 };
@@ -167,6 +179,7 @@ export default function StudyRoom() {
 
         // same state rules as the Python demo
         let next: LiveState;
+        let dis10 = false;
         const seen = r.facePresent || r.hands > 0;
         awaySince = seen ? null : (awaySince ?? now);
         if (!seen) {
@@ -177,6 +190,7 @@ export default function StudyRoom() {
           next = "handsOnly";
         } else {
           const windowDistracted = focusWin.update(now, r.distracted);
+          dis10 = windowDistracted;
           if (r.distracted && (r.handObj || r.phonePresent)) phoneUntil = now + PHONE_HOLD_S;
           if (r.perclos?.drowsy) next = "drowsy";
           else if (now < phoneUntil) next = "phone";
@@ -189,8 +203,19 @@ export default function StudyRoom() {
         // alert: follows the state shown on screen (distracted for 80% of 10 s, phone, drowsy or away),
         // so it never rings while the screen says focused; not counted while unsure
         const notFocused = countsAsNotFocused(next);
+        let fired = false;
         if (cfgRef.current.enabled && notFocused !== null) {
-          if (alertRef.current.update(nowMs, notFocused)) fireAlert();
+          fired = alertRef.current.update(nowMs, notFocused);
+          if (fired) fireAlert();
+        }
+        if (evalOnRef.current) {
+          evalRows.current.push({
+            t: Math.round(now * 1000) / 1000, true_label: labelRef.current, tracked: seen ? 1 : 0, face_present: r.facePresent ? 1 : 0,
+            p_distracted: Math.round(r.pDistracted * 1e4) / 1e4, distracted: r.distracted ? 1 : 0, reason: r.reason,
+            distracted_10s: dis10 ? 1 : 0, eyes_closed: r.eyesClosed ? 1 : 0,
+            perclos: Math.round((r.perclos?.perclos ?? 0) * 1e4) / 1e4, perclos_ready: r.perclos?.ready ? 1 : 0,
+            phone_present: r.phonePresent ? 1 : 0, hand_obj: r.handObj ? 1 : 0, writing: r.writing ? 1 : 0, alert: fired ? 1 : 0,
+          });
         }
         if (next !== current) {
           if ((COUNTED as string[]).includes(next)) live.current.events.push({ type: next as FocusEventType, at: Date.now() });
@@ -238,6 +263,7 @@ export default function StudyRoom() {
     const l = live.current;
     const s = summarize(l.startedAt, Date.now(), l.camera, l.trackedMs, l.focusMs, l.events);
     setSummary(s);
+    if (evalOnRef.current && evalRows.current.length > 10) setEvalDone(evalRows.current);
     addSession(s); // kept in this browser (numbers only)
     try {
       // the server checks the summary; it only accepts these numbers, never video or images
@@ -253,6 +279,18 @@ export default function StudyRoom() {
   }
 
   useEffect(() => () => { stopRef.current(); stopSound(); }, []);
+
+  // keys 1-4 and 0, as in the Python recorder (ignored while typing in a field)
+  useEffect(() => {
+    if (!running || !evalOn) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest("input,textarea")) return;
+      const hit = LABELS.find((x) => x.key === e.key);
+      if (hit) { labelRef.current = hit.label; setLabel(hit.label); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [running, evalOn]);
 
   return (
     <div className="grid gap-5">
@@ -281,6 +319,13 @@ export default function StudyRoom() {
           />
           تفعيل الكاميرا (اختياري، المعالجة على جهازك ولا يُحفظ فيديو)
         </label>
+        {cameraOn && (
+          <label className="mt-2 flex items-center gap-3 text-[13px] text-muted">
+            <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={evalOn} disabled={running || starting}
+              onChange={(e) => setEvalOn(e.target.checked)} />
+            وضع التقييم (لفريق المشروع): أحدّد ما أفعله فعلًا، لنقيس دقة الغرفة
+          </label>
+        )}
 
         {error && <p role="alert" className="mt-3 rounded-xl bg-warn-soft px-3 py-2 text-[13px] text-warn">{error}</p>}
 
@@ -294,6 +339,19 @@ export default function StudyRoom() {
           />
           {running && (
             <div className="grid gap-2">
+              {evalOn && tracking && (
+                <div className="rounded-xl border border-primary/30 bg-primary-soft/40 p-2.5">
+                  <div className="mb-1.5 text-[12px] font-medium text-primary-ink">ماذا تفعلين الآن فعلًا؟ (أو اضغطي الرقم)</div>
+                  <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="التصنيف الحقيقي">
+                    {LABELS.map((x) => (
+                      <button key={x.key} type="button" role="radio" aria-checked={label === x.label} onClick={() => { labelRef.current = x.label; setLabel(x.label); }}
+                        className={label === x.label ? "rounded-lg bg-primary px-2.5 py-1 text-[13px] font-semibold text-white dark:text-[#0a0e23]" : "rounded-lg border border-line bg-surface px-2.5 py-1 text-[13px] text-muted hover:text-ink"}>
+                        <span className="num">{x.key}</span> {x.ar}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="flex items-center gap-2 text-[13px] text-muted">
                 <Clock className="size-4" /> <span className="num">{mmss(shown.elapsed)}</span>
                 {tracking
@@ -384,6 +442,8 @@ export default function StudyRoom() {
           {saveNote && <p className="mt-3 text-[12px] text-faint">{saveNote}</p>}
         </Card>
       )}
+
+      {evalDone && <EvalResult rows={evalDone} />}
 
       {/* the rest stays out of the way until it is needed */}
       <details className="group rounded-card border border-line bg-surface shadow-soft">

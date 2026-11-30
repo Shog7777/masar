@@ -13,6 +13,7 @@
     "@lottiefiles/dotlottie-react": "0.22.3",
     "@mediapipe/tasks-vision": "1.2.3",
     "@rive-app/react-canvas": "4.41.0",
+    "@supabase/supabase-js": "^2.119.2",
     "clsx": "^2.1.1",
     "globe.gl": "2.46.2",
     "gsap": "3.15.1",
