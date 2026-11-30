@@ -31,7 +31,7 @@ export default function WorldHub() {
       </Link>
 
       {/* 2. Study with someone */}
-      <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-card border border-line p-6"
+      <Link href="/student/study-world/together" className="hub-card group relative flex min-h-[380px] flex-col overflow-hidden rounded-card border border-line p-6 shadow-float transition hover:-translate-y-1"
         style={{ background: "radial-gradient(120% 90% at 30% 20%, #0F3B46 0%, #0A1E2A 60%, #06121A 100%)" }}>
         <svg viewBox="0 0 240 200" className="mx-auto h-48 w-full" aria-hidden="true">
           <circle cx="120" cy="104" r="66" fill="none" stroke="#2C6D78" strokeWidth="1.5" />
@@ -41,11 +41,12 @@ export default function WorldHub() {
           <circle cx="78" cy="92" r="7" fill="#5EEAD4" className="hub-pulse" /><circle cx="166" cy="120" r="7" fill="#5EEAD4" className="hub-pulse hub-pulse-2" />
         </svg>
         <div className="mt-auto">
-          <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#5EEAD4]"><Lock className="size-3.5" /> قريبًا · يحتاج تسجيل الدخول</p>
+          <p className="text-[12px] font-medium text-[#5EEAD4]">متاح الآن · برمز غرفة</p>
           <h2 className="mt-1 text-[22px] font-bold text-[#E6FFFA]">ذاكر مع أحد</h2>
-          <p className="mt-1.5 text-[14px] leading-6 text-[#A7D3D3]">تصفّح الدول، وانضم إلى جلسة أو أنشئ جلسة مشتركة مع مؤقت بومودورو، مع مراعاة فروق التوقيت.</p>
+          <p className="mt-1.5 text-[14px] leading-6 text-[#A7D3D3]">أنشئ غرفة وأرسل رمزها لزميلك في أي دولة: مؤقت بومودورو مشترك، وحالة كل واحد، ورسائل تشجيع.</p>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#5EEAD4]">افتح غرفة <ArrowLeft className="size-4 transition group-hover:-translate-x-1" /></span>
         </div>
-      </div>
+      </Link>
 
       {/* 3. Academic match */}
       <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-card border border-line p-6"
