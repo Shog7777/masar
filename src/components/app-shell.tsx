@@ -3,38 +3,46 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, BookOpen, Orbit, FileCheck2, SlidersHorizontal, Briefcase, Users, KanbanSquare, Wallet,
+  LayoutDashboard, BookOpen, Orbit, FileCheck2, Briefcase, Users, Wallet,
   Building2, FilePlus2, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
-  Gauge, Scale, ScrollText, Library, CreditCard, Timer, Earth,
+  Gauge, Scale, ScrollText, Library, Timer, Earth,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { Avatar } from "./ui";
 
-const STUDENT_NAV = [
-  { href: "/student", label: "لوحة التحكم", icon: LayoutDashboard },
-  { href: "/student/learn", label: "مسار التعلّم", icon: BookOpen },
-  { href: "/student/study-room", label: "غرفة الدراسة", icon: Timer },
-  { href: "/student/study-world", label: "ذاكر حول العالم", icon: Earth },
-  { href: "/student/readiness", label: "مؤشر الجاهزية", icon: Orbit },
-  { href: "/student/profile", label: "ملف المهارات", icon: FileCheck2 },
-  { href: "/student/simulate", label: "محاكاة: ماذا لو؟", icon: SlidersHorizontal },
-  { href: "/student/market", label: "سوق المشاريع", icon: Briefcase },
-  { href: "/student/team", label: "فريقي", icon: Users },
-  { href: "/student/workspace", label: "مساحة المشروع", icon: KanbanSquare },
-  { href: "/student/earnings", label: "الأرباح", icon: Wallet },
-  { href: "/student/subscription", label: "الاشتراك", icon: CreditCard },
+type Item = { href: string; label: string; icon: typeof LayoutDashboard };
+type Group = { title?: string; items: Item[] };
+
+// the student's menu, grouped by what she is doing (the path: learn → study → work and earn).
+// Simulation, the project workspace and the subscription open from their related pages.
+const STUDENT_NAV: Group[] = [
+  { items: [{ href: "/student", label: "لوحة التحكم", icon: LayoutDashboard }] },
+  { title: "أتعلّم", items: [
+    { href: "/student/learn", label: "مسار التعلّم", icon: BookOpen },
+    { href: "/student/readiness", label: "مؤشر الجاهزية", icon: Orbit },
+    { href: "/student/profile", label: "ملف المهارات", icon: FileCheck2 },
+  ] },
+  { title: "أذاكر", items: [
+    { href: "/student/study-room", label: "غرفة الدراسة", icon: Timer },
+    { href: "/student/study-world", label: "ذاكر حول العالم", icon: Earth },
+  ] },
+  { title: "أعمل وأكسب", items: [
+    { href: "/student/market", label: "سوق المشاريع", icon: Briefcase },
+    { href: "/student/team", label: "فريقي", icon: Users },
+    { href: "/student/earnings", label: "الأرباح", icon: Wallet },
+  ] },
 ];
 
-const COMPANY_NAV = [
+const COMPANY_NAV: Item[] = [
   { href: "/company", label: "لوحة الشركة", icon: Building2 },
   { href: "/company/post", label: "انشر مشروعًا", icon: FilePlus2 },
   { href: "/company/matches", label: "المطابقة الذكية", icon: Sparkles },
   { href: "/company/review", label: "مراجعة التسليم", icon: ClipboardCheck },
 ];
 
-const ADMIN_NAV = [
+const ADMIN_NAV: Item[] = [
   { href: "/admin", label: "لوحة المحاكاة", icon: Gauge },
   { href: "/admin/weights", label: "أوزان التقييم", icon: Scale },
   { href: "/admin/ai-logs", label: "سجلات المساعد", icon: ScrollText },
@@ -44,7 +52,8 @@ const ADMIN_NAV = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const role = path.startsWith("/company") ? "company" : path.startsWith("/admin") ? "admin" : "student";
-  const nav = role === "company" ? COMPANY_NAV : role === "admin" ? ADMIN_NAV : STUDENT_NAV;
+  const groups: Group[] = role === "company" ? [{ items: COMPANY_NAV }] : role === "admin" ? [{ items: ADMIN_NAV }] : STUDENT_NAV;
+  const nav = groups.flatMap((g) => g.items);
   const active = (href: string) => (["/student", "/company", "/admin"].includes(href) ? path === href : path.startsWith(href));
   const ROLES = [
     { id: "student", href: "/student", label: "طالب" },
@@ -60,30 +69,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Sidebar (right side in RTL) */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-l border-line bg-surface lg:flex">
-        <div className="flex h-16 items-center px-5">
-          <Logo />
+      {/* Sidebar (right side in RTL): the night atlas, the same in light and dark mode */}
+      <aside className="atlas-night sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-l border-white/5 lg:flex">
+        <div className="atlas-contours pointer-events-none absolute inset-0 opacity-70" />
+        <div className="relative flex h-16 items-center px-5">
+          <Logo light />
         </div>
-        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2">
-          {nav.map((n) => {
-            const on = active(n.href);
-            return (
-              <Link key={n.href} href={n.href}
-                className={cn(
-                  "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition",
-                  on ? "bg-primary-soft font-semibold text-primary-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
-                )}>
-                <n.icon className={cn("size-[18px]", on ? "text-primary" : "text-faint group-hover:text-muted")} strokeWidth={1.75} />
-                {n.label}
-              </Link>
-            );
-          })}
+        <nav className="relative flex-1 overflow-y-auto px-3 py-2" aria-label="القائمة">
+          {groups.map((g, gi) => (
+            <div key={gi} className={gi ? "mt-5" : ""}>
+              {g.title && (
+                <div className="mb-1.5 flex items-center gap-2 px-3 text-[11px] font-semibold text-[#8E95BD]">
+                  {g.title}<span className="route-dots h-1 flex-1 text-white/15" />
+                </div>
+              )}
+              <div className="space-y-0.5">
+                {g.items.map((n) => {
+                  const on = active(n.href);
+                  return (
+                    <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
+                      className={cn(
+                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition",
+                        on ? "bg-white/[0.07] font-semibold text-white" : "text-[#B9BEDD] hover:bg-white/[0.05] hover:text-white",
+                      )}>
+                      {/* the active page is the lit stop on the route */}
+                      <span className={cn("absolute -right-3 top-1/2 h-6 w-1 -translate-y-1/2 rounded-l-full transition", on ? "bg-[#FFB547] shadow-[0_0_12px_#FFB547]" : "bg-transparent")} />
+                      <n.icon className={cn("size-[18px]", on ? "text-[#FFB547]" : "text-[#7E85B0] group-hover:text-[#C9D2FF]")} strokeWidth={1.75} />
+                      {n.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
-        <div className="m-3 rounded-2xl border border-line bg-surface-2 p-4">
-          <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-            <ShieldCheck className="size-4 text-evidence" /> {role === "company" ? "بيانات مشاريعك محمية" : role === "admin" ? "بيئة محاكاة" : "ملفك مبني من الأدلة"}
+        <div className="relative m-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-white">
+            <ShieldCheck className="size-4 text-[#3DD9A4]" /> {role === "company" ? "بيانات مشاريعك محمية" : role === "admin" ? "بيئة محاكاة" : "ملفك مبني من الأدلة"}
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <p className="mt-1 text-xs leading-relaxed text-[#A6ACCD]">
             {role === "company" ? "لا يرى الطلاب التفاصيل الحساسة إلا بعد قبولهم في المشروع." : role === "admin" ? "كل البيانات هنا اصطناعية، وتعديل الأوزان لا يغيّر ملفات الطلاب قبل الاعتماد." : "كل نسبة تُفتح على الأدلة التي بُنيت منها، ومن قيّمها."}
           </p>
         </div>

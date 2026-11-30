@@ -4,7 +4,7 @@
 // The camera pipeline is the same as all_in_one_demo.py: see src/lib/vision/pipeline.ts.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BellRing, Camera, CameraOff, Clock, Coffee, ShieldCheck } from "lucide-react";
-import { Badge, Button, Card, CardHeader, Stat } from "@/components/ui";
+import { Badge, Button, Card, Stat } from "@/components/ui";
 import { summarize, type FocusEvent, type FocusEventType, type SessionSummary } from "@/lib/focusEvents";
 import { FocusAlert, countsAsNotFocused } from "@/lib/focusAlert";
 import {
@@ -256,18 +256,19 @@ export default function StudyRoom() {
 
   return (
     <div className="grid gap-5">
-      <Card>
-        <CardHeader
-          icon={<ShieldCheck className="size-[18px]" />}
-          title="خصوصيتك أولًا"
-          subtitle="تقديرات وليست أحكامًا. بياناتك تبقى لك."
-        />
-        <ul className="list-disc space-y-1 px-5 pb-5 pt-3 ps-10 text-[14px] text-muted">
-          <li>الكاميرا اختيارية، وتُطفأ فعليًا عند إنهاء الجلسة.</li>
-          <li>المعالجة على جهازك. لا يُرفع فيديو ولا صور، ويُحفظ ملخص الأرقام فقط في متصفحك.</li>
+      {/* privacy in one line; the details open on demand */}
+      <details className="group rounded-card border border-line bg-surface px-4 py-3 shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] text-ink">
+          <ShieldCheck className="size-[18px] text-evidence" />
+          <span><b className="font-semibold">خصوصيتك أولًا:</b> الكاميرا اختيارية، وكل شيء يبقى على جهازك.</span>
+          <span className="ms-auto text-[12px] text-primary group-open:hidden">التفاصيل</span>
+        </summary>
+        <ul className="mt-2 list-disc space-y-1 ps-10 text-[14px] text-muted">
+          <li>الكاميرا تُطفأ فعليًا عند إنهاء الجلسة.</li>
+          <li>لا يُرفع فيديو ولا صور، ويُحفظ ملخص الأرقام فقط في متصفحك.</li>
           <li>نتائج الغرفة لا تدخل في مؤشر الجاهزية ولا في ملفك، ولا تراها الشركات أو الجامعة.</li>
         </ul>
-      </Card>
+      </details>
 
       <Card className="p-5">
         <label className="flex items-center gap-3 text-[14px] text-ink">
@@ -367,10 +368,6 @@ export default function StudyRoom() {
         </Card>
       )}
 
-      <AlertSettings settings={alertCfg} sounds={sounds} onSounds={setSounds} />
-
-      <SessionHistory />
-
       {summary && (
         <Card className="p-5">
           <h2 className="text-[15px] font-semibold text-ink">ملخص الجلسة</h2>
@@ -387,6 +384,20 @@ export default function StudyRoom() {
           {saveNote && <p className="mt-3 text-[12px] text-faint">{saveNote}</p>}
         </Card>
       )}
+
+      {/* the rest stays out of the way until it is needed */}
+      <details className="group rounded-card border border-line bg-surface shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-[15px] font-semibold text-ink">
+          جلساتك السابقة <span className="text-[12px] font-normal text-primary group-open:hidden">عرض</span>
+        </summary>
+        <div className="px-1 pb-1"><SessionHistory /></div>
+      </details>
+      <details className="group rounded-card border border-line bg-surface shadow-soft">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-[15px] font-semibold text-ink">
+          إعدادات التنبيه والأصوات <span className="text-[12px] font-normal text-primary group-open:hidden">تعديل</span>
+        </summary>
+        <div className="px-1 pb-1"><AlertSettings settings={alertCfg} sounds={sounds} onSounds={setSounds} /></div>
+      </details>
     </div>
   );
 }

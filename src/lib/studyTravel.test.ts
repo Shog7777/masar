@@ -46,3 +46,16 @@ test("a trip just past the road limit is a short flight, not a long drive", () =
   assert.equal(e.mode, "flight");
   assert.equal(e.hours, 1.25);
 });
+
+test("studying after arriving uncovers the country's places, one per 30 minutes", async () => {
+  const { unlockedCount, secondsIn } = await import("./studyTravel.ts");
+  let s = begin(EMPTY_TRAVEL, jeddah, doha, 0);
+  const need = s.journey!.est.hours * 3600;
+  assert.equal(unlockedCount(s, "QA", 0, 5), 0);               // not there yet
+  s = settleTravel(s, need);
+  assert.equal(unlockedCount(s, "QA", need, 5), 1);            // arrival opens the first place
+  assert.equal(unlockedCount(s, "QA", need + 3600, 5), 3);     // +1 h -> two more
+  s = begin(s, doha, jeddah, need + 3600);                     // leaving closes the stay
+  assert.equal(secondsIn(s, "QA", need + 99 * 3600), 3600);
+  assert.equal(unlockedCount(s, "QA", need + 99 * 3600, 5), 3);
+});

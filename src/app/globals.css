@@ -3,66 +3,78 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ─── Tokens ─────────────────────────────────────────────────────────────── */
+/* «أطلس الليل» — Night Atlas. مسلك means "a path": the identity is a study route drawn over a map,
+   lit by a desk lamp. Light = daylight atlas (cool map paper), dark = night atlas. */
 :root {
-  --bg: #f5f6fb;
-  --surface: #ffffff;
-  --surface-2: #f0f2f9;
-  --ink: #0d1233;
-  --muted: #5d6385;
-  --faint: #8a8fab;
-  --line: #e4e7f1;
-  --line-strong: #d3d7e6;
+  --bg: #EEF1F7;
+  --surface: #FBFCFE;
+  --surface-2: #F2F5FA;
+  --ink: #111634;
+  --muted: #4F5679;
+  --faint: #7E85A8;
+  --line: #DCE1EC;
+  --line-strong: #C9D0E0;
 
-  --primary: #4f46e5;
-  --primary-ink: #3730a3;
-  --primary-soft: #eef0ff;
-  --primary-2: #7c3aed;
+  --primary: #2E46C4;        /* atlas cobalt */
+  --primary-ink: #1F3296;
+  --primary-soft: #E6EBFB;
+  --primary-2: #6A4FE0;
 
-  --evidence: #059669;
-  --evidence-soft: #e3f6ee;
-  --earn: #b45309;
-  --earn-soft: #fff3dc;
-  --warn: #c2410c;
-  --warn-soft: #fff0e6;
-  --risk: #e11d48;
-  --risk-soft: #ffe9ef;
-  --info: #0284c7;
-  --info-soft: #e3f3fc;
+  --lamp: #E08A1E;           /* desk-lamp amber: progress, arrivals, rewards */
+  --lamp-soft: #FDF0DC;
+  --night: #0B1030;          /* the atlas night, also used on light pages for signature panels */
+  --night-2: #141B45;
 
-  --shadow-sm: 0 1px 2px rgb(13 18 51 / 0.05);
-  --shadow: 0 1px 2px rgb(13 18 51 / 0.04), 0 4px 16px -4px rgb(13 18 51 / 0.08);
-  --shadow-lg: 0 2px 4px rgb(13 18 51 / 0.04), 0 16px 40px -12px rgb(13 18 51 / 0.18);
+  --evidence: #0F8A63;
+  --evidence-soft: #E0F4EC;
+  --earn: #B5650D;
+  --earn-soft: #FDF0DC;
+  --warn: #C2410C;
+  --warn-soft: #FFF0E6;
+  --risk: #D9234B;
+  --risk-soft: #FFE9EF;
+  --info: #0E7CB8;
+  --info-soft: #E1F1FA;
+
+  --shadow-sm: 0 1px 2px rgb(17 22 52 / 0.05);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(17 22 52 / 0.04), 0 10px 28px -14px rgb(17 22 52 / 0.18);
+  --shadow-lg: 0 2px 4px rgb(17 22 52 / 0.05), 0 24px 56px -20px rgb(17 22 52 / 0.35);
 }
 
 [data-theme="dark"] {
-  --bg: #0a0e23;
-  --surface: #121834;
-  --surface-2: #19203f;
-  --ink: #eef0fb;
-  --muted: #a3a8c7;
-  --faint: #767c9e;
-  --line: #242c52;
-  --line-strong: #323b66;
+  --bg: #080C24;
+  --surface: #10163A;
+  --surface-2: #171F49;
+  --ink: #EEF0FB;
+  --muted: #A6ACCD;
+  --faint: #7A81A6;
+  --line: #222B58;
+  --line-strong: #303A6E;
 
-  --primary: #818cf8;
-  --primary-ink: #c7d2fe;
-  --primary-soft: #1e2352;
-  --primary-2: #a78bfa;
+  --primary: #8FA2FF;
+  --primary-ink: #C9D2FF;
+  --primary-soft: #1B2457;
+  --primary-2: #B3A1FF;
 
-  --evidence: #34d399;
-  --evidence-soft: #0f2e2a;
-  --earn: #fbbf24;
-  --earn-soft: #2e2512;
-  --warn: #fb923c;
-  --warn-soft: #2e1d12;
-  --risk: #fb7185;
-  --risk-soft: #2f1422;
-  --info: #38bdf8;
-  --info-soft: #0f2536;
+  --lamp: #FFB547;
+  --lamp-soft: #2E2410;
+  --night: #060A1E;
+  --night-2: #0E1438;
+
+  --evidence: #3DD9A4;
+  --evidence-soft: #0F2E2A;
+  --earn: #FFB547;
+  --earn-soft: #2E2410;
+  --warn: #FB923C;
+  --warn-soft: #2E1D12;
+  --risk: #FB7185;
+  --risk-soft: #2F1422;
+  --info: #4CC3F5;
+  --info-soft: #0F2536;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.6);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 28px 60px -18px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -88,6 +100,11 @@
   --color-risk-soft: var(--risk-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+  --color-lamp: var(--lamp);
+  --color-lamp-soft: var(--lamp-soft);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --font-display: var(--font-display-ar), var(--font-arabic), system-ui, sans-serif;
   --font-sans: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
   --shadow-card: var(--shadow);
@@ -121,6 +138,28 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
 
 /* Thin, quiet scrollbars */
 * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ─── Night Atlas motifs ─────────────────────────────────────────────────── */
+/* contour lines, like a topographic map; tinted by currentColor-free data URI, very faint */
+.atlas-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480'%3E%3Cg fill='none' stroke='%238FA2FF' stroke-opacity='0.13' stroke-width='1'%3E%3Cpath d='M-20 120 C 80 60 160 180 260 110 S 420 40 500 100'/%3E%3Cpath d='M-20 160 C 90 100 170 220 270 150 S 430 80 500 140'/%3E%3Cpath d='M-20 205 C 100 145 180 265 280 195 S 440 125 500 185'/%3E%3Cpath d='M-20 300 C 70 260 150 360 250 300 S 410 230 500 290'/%3E%3Cpath d='M-20 345 C 80 305 160 405 260 345 S 420 275 500 335'/%3E%3Cpath d='M-20 395 C 90 355 170 455 270 395 S 430 325 500 385'/%3E%3Ccircle cx='360' cy='250' r='26'/%3E%3Ccircle cx='360' cy='250' r='48'/%3E%3Ccircle cx='110' cy='60' r='18'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 480px 480px;
+}
+/* a signature night panel: deep ink, lamp glow, contours — same in light and dark mode */
+.atlas-night {
+  color: #EEF0FB;
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgb(255 181 71 / 0.16), transparent 60%),
+    radial-gradient(50% 70% at 10% 100%, rgb(143 162 255 / 0.14), transparent 60%),
+    var(--night);
+}
+.font-display { font-family: var(--font-display); }
+/* a dotted route line used as a divider / progress rail */
+.route-dots { background-image: radial-gradient(circle, currentColor 1.4px, transparent 1.6px); background-size: 10px 4px; background-repeat: repeat-x; background-position: center; }
+@keyframes route-draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+.route-draw { stroke-dasharray: var(--len, 1200); animation: route-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both; }
+@keyframes node-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.node-pop { transform-box: fill-box; transform-origin: center; animation: node-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* Signature glow behind the Digital Twin */
 .twin-glow {
@@ -162,6 +201,12 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
 .hub-node { animation: hub-pulse 2.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise, .pulse-dot, .jr-ping, .jr-preview, .hub-link, .hub-pulse, .hub-node { animation: none; }
+  .rise, .pulse-dot, .jr-ping, .jr-preview, .hub-link, .hub-pulse, .hub-node, .route-draw, .node-pop { animation: none; }
   .globe-loader { animation-duration: 3s; }
 }
+
+/* Country dioramas: place names over the island */
+.dio-label { transform: translateY(-50%); font-family: var(--font-sans); font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #0B1030; background: rgb(255 255 255 / 0.88); border-radius: 999px; padding: 2px 10px; box-shadow: 0 4px 14px -6px rgb(11 16 48 / 0.5); }
+.dio-label.dio-locked { color: #6A6F8E; background: rgb(255 255 255 / 0.55); }
+.dio-label.dio-locked::before { content: "🔒 "; }
