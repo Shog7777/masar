@@ -12,6 +12,7 @@ import { Badge, Button } from "@/components/ui";
 import { SKILLS, type SkillId } from "@/lib/data";
 import { TRACKS } from "@/lib/synthetic";
 import { cn } from "@/lib/utils";
+import { cloudEnabled } from "@/lib/cloud/supabase";
 
 const GOALS = [
   { id: "job", t: "أول وظيفة في المجال", d: "أريد ملفًا يقنع جهة التوظيف قبل التخرج", i: Briefcase },
@@ -253,10 +254,10 @@ export function Wizard() {
 
       <footer className="sticky bottom-0 border-t border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4">
-          {step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}><ArrowRight className="size-4" /> السابق</Button> : <Link href="/student" className="text-[13px] text-muted hover:text-ink">لديك حساب؟ تسجيل الدخول</Link>}
+          {step > 0 ? <Button variant="ghost" onClick={() => setStep(step - 1)}><ArrowRight className="size-4" /> السابق</Button> : <Link href={cloudEnabled ? "/login" : "/student"} className="text-[13px] text-muted hover:text-ink">لديك حساب؟ تسجيل الدخول</Link>}
           {step < STEPS.length - 1
             ? <Button size="lg" onClick={() => setStep(step + 1)} disabled={!canNext}>التالي <ArrowLeft className="size-4" /></Button>
-            : <Button size="lg" href="/student">{diagnostic ? "ابدأ الاختبار التشخيصي" : "ادخل لوحتك"} <ArrowLeft className="size-4" /></Button>}
+            : <Button size="lg" href={cloudEnabled ? "/login?mode=up&next=/student" : "/student"}>{cloudEnabled ? "أنشئ حسابك واحفظ خطتك" : diagnostic ? "ابدأ الاختبار التشخيصي" : "ادخل لوحتك"} <ArrowLeft className="size-4" /></Button>}
         </div>
       </footer>
     </div>

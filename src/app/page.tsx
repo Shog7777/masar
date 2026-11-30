@@ -13,9 +13,11 @@ const STEPS = [
   { icon: Briefcase, t: "اعمل واكسب", d: "حين يكتمل ملفك، نطابقك مع مشاريع شركات مدفوعة قبل التخرّج." },
 ];
 
+const ACCOUNTS = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
 const AUDIENCES = [
   { icon: UserRound, t: "للطلاب", d: "ابدأ مجانًا وابنِ ملفًا تراه الشركات.", href: "/onboarding", cta: "ابدأ كطالب" },
-  { icon: Building2, t: "للشركات", d: "انشر مشروعك واستلم فريقًا مهاراته مثبتة.", href: "/company/post", cta: "انشر مشروعًا" },
+  { icon: Building2, t: "للشركات", d: "انشر مشروعك واستلم فريقًا مهاراته مثبتة.", href: ACCOUNTS ? "/login?mode=up&role=company" : "/company/post", cta: "انشر مشروعًا" },
   { icon: GraduationCap, t: "للجامعات", d: "اعرف جاهزية طلابك قبل التخرّج.", href: "/admin", cta: "تعرّف على المنصة" },
 ];
 
@@ -32,7 +34,7 @@ export default function Landing() {
             <a href="#pricing" className="hover:text-ink">الأسعار</a>
           </nav>
           <div className="mr-auto flex items-center gap-2">
-            <Link href="/student" className="hidden rounded-xl px-4 py-2 text-[14px] text-muted hover:text-ink sm:block">تسجيل الدخول</Link>
+            <Link href={ACCOUNTS ? "/login" : "/student"} className="hidden rounded-xl px-4 py-2 text-[14px] text-muted hover:text-ink sm:block">تسجيل الدخول</Link>
             <Link href="/onboarding" className="rounded-xl bg-lamp px-4 py-2 text-[14px] font-semibold text-[#0a0e23] hover:brightness-110">ابدأ مجانًا</Link>
           </div>
         </div>
