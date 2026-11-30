@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TrendingUp, TrendingDown, Compass, History, ArrowLeft, CircleAlert, CheckCircle2 } from "lucide-react";
-import { Card, CardHeader, Badge, Ring, PageHeader, StrengthBadge, PreliminaryBadge, Progress, Button } from "@/components/ui";
+import { Card, CardHeader, Badge, Ring, PageHeader, StrengthBadge, PreliminaryBadge, Progress, Button, Fold } from "@/components/ui";
 import { LineChart } from "@/components/charts";
 import { TwinRadar } from "./readiness-radar";
 import { skills, readiness, matches, HISTORY, PREV_LEVELS, recentEvidence } from "@/lib/sara";
@@ -110,42 +110,46 @@ export default function TwinPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
-        <Card>
-          <CardHeader icon={<TrendingUp className="size-[18px]" />} title="النمو خلال 6 أشهر" subtitle="الجاهزية للمسار ومتوسط المهارات" />
-          <div className="flex gap-4 px-5 pt-3 text-[12px] text-muted">
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" /> الجاهزية للمسار</span>
-            <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-evidence" /> متوسط المهارات</span>
-          </div>
-          <div className="p-4">
-            <LineChart labels={HISTORY.labels} series={[
-              { label: "الجاهزية", values: HISTORY.readiness, color: "var(--primary)" },
-              { label: "متوسط المهارات", values: HISTORY.avgSkill, color: "var(--evidence)" },
-            ]} />
-          </div>
-        </Card>
-        <Card>
-          <CardHeader icon={<History className="size-[18px]" />} title="الأدلة التي غيّرت مؤشرك" subtitle="آخر 30 يومًا" />
-          <div className="relative space-y-4 p-5 before:absolute before:bottom-6 before:right-[27px] before:top-6 before:w-px before:bg-line">
-            {recentEvidence.slice(0, 6).map((e) => (
-              <div key={e.id} className="relative flex gap-3">
-                <span className="z-10 mt-1.5 size-3 shrink-0 rounded-full border-2 border-primary bg-surface" />
-                <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-medium text-ink">{e.title}</div>
-                  <div className="text-[11px] text-muted">{formatDate(e.date, false)} · {TYPE_SHORT[e.type]} · {skills.find((s) => s.id === e.skill)?.name} · {e.condition === "independent" ? "مستقل" : "بمساعدة"}</div>
+      <Fold title={<><History className="size-4 text-primary" /> كيف تغيّر مؤشرك؟ النمو وآخر الأدلة</>}>
+        <div className="space-y-6 p-5">
+        <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+          <Card>
+            <CardHeader icon={<TrendingUp className="size-[18px]" />} title="النمو خلال 6 أشهر" subtitle="الجاهزية للمسار ومتوسط المهارات" />
+            <div className="flex gap-4 px-5 pt-3 text-[12px] text-muted">
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary" /> الجاهزية للمسار</span>
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-evidence" /> متوسط المهارات</span>
+            </div>
+            <div className="p-4">
+              <LineChart labels={HISTORY.labels} series={[
+                { label: "الجاهزية", values: HISTORY.readiness, color: "var(--primary)" },
+                { label: "متوسط المهارات", values: HISTORY.avgSkill, color: "var(--evidence)" },
+              ]} />
+            </div>
+          </Card>
+          <Card>
+            <CardHeader icon={<History className="size-[18px]" />} title="الأدلة التي غيّرت مؤشرك" subtitle="آخر 30 يومًا" />
+            <div className="relative space-y-4 p-5 before:absolute before:bottom-6 before:right-[27px] before:top-6 before:w-px before:bg-line">
+              {recentEvidence.slice(0, 6).map((e) => (
+                <div key={e.id} className="relative flex gap-3">
+                  <span className="z-10 mt-1.5 size-3 shrink-0 rounded-full border-2 border-primary bg-surface" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-medium text-ink">{e.title}</div>
+                    <div className="text-[11px] text-muted">{formatDate(e.date, false)} · {TYPE_SHORT[e.type]} · {skills.find((s) => s.id === e.skill)?.name} · {e.condition === "independent" ? "مستقل" : "بمساعدة"}</div>
+                  </div>
+                  <span className="num text-[13px] font-bold text-ink">{e.score}</span>
                 </div>
-                <span className="num text-[13px] font-bold text-ink">{e.score}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+              ))}
+            </div>
+          </Card>
+        </div>
 
-      <div className="flex flex-wrap gap-2">
-        {skills.filter((s) => s.preliminary).map((s) => (
-          <span key={s.id} className="flex items-center gap-2 text-[12px] text-muted"><PreliminaryBadge /> {s.name}: لا يوجد دليل من مشروع بعد.</span>
-        ))}
-      </div>
+        <div className="flex flex-wrap gap-2">
+          {skills.filter((s) => s.preliminary).map((s) => (
+            <span key={s.id} className="flex items-center gap-2 text-[12px] text-muted"><PreliminaryBadge /> {s.name}: لا يوجد دليل من مشروع بعد.</span>
+          ))}
+        </div>
+        </div>
+      </Fold>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { FileText, Lightbulb, Scale, UserCheck, Eye, Copy, Bot } from "lucide-react";
-import { Card, CardHeader, Badge, Button, Progress, PageHeader, StrengthBadge, PreliminaryBadge, VerifiedBadge, Avatar, DemoNote } from "@/components/ui";
+import { Card, CardHeader, Badge, Button, Progress, PageHeader, StrengthBadge, PreliminaryBadge, VerifiedBadge, Avatar, DemoNote, Fold } from "@/components/ui";
 import { ContributionBar, COMPONENT_COLORS } from "@/components/charts";
 import { skills, SARA, earnings } from "@/lib/sara";
-import { TYPE_SHORT, WEIGHTS, TYPE_LABEL } from "@/lib/scoring";
+import { TYPE_SHORT, WEIGHTS } from "@/lib/scoring";
 import { PAYOUTS, SARA_EVIDENCE } from "@/lib/data";
 import { cn, formatDate, pc } from "@/lib/utils";
 
@@ -61,21 +61,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                 </Link>
               ))}
             </Card>
-            <Card className="p-4">
-              <div className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink"><Scale className="size-4 text-primary" /> أوزان النموذج</div>
-              {(["technical", "soft"] as const).map((k) => (
-                <div key={k} className="mb-3 last:mb-0">
-                  <div className="mb-1.5 text-[11px] text-faint">{k === "technical" ? "المهارات التقنية" : "المهارات الناعمة"}</div>
-                  {Object.entries(WEIGHTS[k]).map(([t, w]) => (
-                    <div key={t} className="flex items-center justify-between py-0.5 text-[12px]">
-                      <span className="flex items-center gap-2 text-muted"><span className="size-2 rounded-full" style={{ background: COMPONENT_COLORS[t] }} />{TYPE_LABEL[t as keyof typeof TYPE_LABEL]}</span>
-                      <span className="num font-semibold text-ink">{pc(w)}</span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-              <p className="mt-2 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">استخدام المساعد الذكي لا يدخل في الدرجة؛ يظهر كمؤشر مستقل بجانبها.</p>
-            </Card>
           </div>
 
           {/* Skill detail */}
@@ -119,8 +104,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               </div>
             </Card>
 
-            <Card>
-              <CardHeader title="كيف حُسبت الدرجة" subtitle="متوسط كل نوع من الأدلة × وزنه بعد إعادة التوزيع" />
+            <Fold title={<><Scale className="size-4 text-primary" /> كيف حُسبت الدرجة؟</>}>
+              <p className="px-5 pt-4 text-[12px] text-muted">متوسط كل نوع من الأدلة × وزنه بعد إعادة التوزيع. استخدام المساعد الذكي لا يدخل في الدرجة.</p>
               <div className="overflow-x-auto p-5">
                 <table className="w-full text-[13px]">
                   <thead>
@@ -146,7 +131,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                   </tfoot>
                 </table>
               </div>
-            </Card>
+            </Fold>
 
             <div className="grid gap-6 xl:grid-cols-2">
               <Card>
@@ -180,8 +165,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
               </Card>
             </div>
 
-            <Card>
-              <CardHeader icon={<FileText className="size-[18px]" />} title="الأدلة" subtitle="كل دليل مع المقيّم والظروف والملف" />
+            <Fold title={<><FileText className="size-4 text-primary" /> الأدلة (<span className="num">{cur.evidence.length}</span>)</>}>
               <div className="divide-y divide-line px-5 pb-2">
                 {cur.evidence.map((e) => (
                   <div key={e.id} className="py-4">
@@ -200,7 +184,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
                   </div>
                 ))}
               </div>
-            </Card>
+            </Fold>
             <DemoNote>جميع الأدلة والمقيّمين أسماء وهمية.</DemoNote>
           </div>
         </div>
