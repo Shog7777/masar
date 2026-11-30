@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, BookOpen, Orbit, FileCheck2, SlidersHorizontal, Briefcase, Users, KanbanSquare, Wallet,
+  LayoutDashboard, BookOpen, Orbit, FileCheck2, Briefcase, Users, Wallet,
   Building2, FilePlus2, Sparkles, ClipboardCheck, Search, Bell, ShieldCheck,
-  Gauge, Scale, ScrollText, Library, CreditCard, Timer, Earth,
+  Gauge, Scale, ScrollText, Library, Timer, Earth,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -15,14 +15,14 @@ import { Avatar } from "./ui";
 type Item = { href: string; label: string; icon: typeof LayoutDashboard };
 type Group = { title?: string; items: Item[] };
 
-// the student's menu, grouped by what she is doing (the path: learn → study → work and earn)
+// the student's menu, grouped by what she is doing (the path: learn → study → work and earn).
+// Simulation, the project workspace and the subscription open from their related pages.
 const STUDENT_NAV: Group[] = [
   { items: [{ href: "/student", label: "لوحة التحكم", icon: LayoutDashboard }] },
   { title: "أتعلّم", items: [
     { href: "/student/learn", label: "مسار التعلّم", icon: BookOpen },
     { href: "/student/readiness", label: "مؤشر الجاهزية", icon: Orbit },
     { href: "/student/profile", label: "ملف المهارات", icon: FileCheck2 },
-    { href: "/student/simulate", label: "محاكاة: ماذا لو؟", icon: SlidersHorizontal },
   ] },
   { title: "أذاكر", items: [
     { href: "/student/study-room", label: "غرفة الدراسة", icon: Timer },
@@ -31,9 +31,7 @@ const STUDENT_NAV: Group[] = [
   { title: "أعمل وأكسب", items: [
     { href: "/student/market", label: "سوق المشاريع", icon: Briefcase },
     { href: "/student/team", label: "فريقي", icon: Users },
-    { href: "/student/workspace", label: "مساحة المشروع", icon: KanbanSquare },
     { href: "/student/earnings", label: "الأرباح", icon: Wallet },
-    { href: "/student/subscription", label: "الاشتراك", icon: CreditCard },
   ] },
 ];
 
