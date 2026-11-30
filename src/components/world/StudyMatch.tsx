@@ -140,7 +140,7 @@ export default function StudyMatch() {
             <div className="divide-y divide-line px-5 pb-2">
               {incoming.map((r) => (
                 <div key={r.id} className="flex flex-wrap items-center gap-3 py-3.5">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[11rem] flex-1">
                     <div className="font-semibold text-ink">{nameOf(r.from_id)} <span className="text-[13px] font-normal text-muted">يبغى يذاكر معك</span></div>
                     {r.message && <p className="text-[13px] text-muted">{r.message}</p>}
                   </div>
@@ -152,7 +152,7 @@ export default function StudyMatch() {
                 const other = r.from_id === uid ? r.to_id : r.from_id;
                 return (
                   <div key={r.id} className="flex flex-wrap items-center gap-3 py-3.5">
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[11rem] flex-1">
                       <div className="font-semibold text-ink">{nameOf(other)}</div>
                       <div className="text-[13px] text-muted">زميل مذاكرة · رمز غرفتكم <span className="num font-semibold text-ink" dir="ltr">{r.room_code}</span></div>
                     </div>
@@ -177,7 +177,7 @@ export default function StudyMatch() {
               return (
                 <div key={m.card.user_id} className="flex flex-wrap items-start gap-3 py-4">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-[16px] font-bold text-primary-ink">{m.card.name.slice(0, 1)}</span>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[11rem] flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-ink">{m.card.name}</span>
                       <Badge tone="primary"><span className="num">{pc(m.score)}</span> توافق</Badge>
