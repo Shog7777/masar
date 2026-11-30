@@ -7,8 +7,10 @@ import { levels, readiness, eligibleRoles, earnings, recentEvidence, SARA } from
 import { trackReadiness } from "@/lib/scoring";
 import { PAYOUTS } from "@/lib/data";
 import { sar, daysAgo, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import MyDashboard from "@/components/me/MyDashboard";
 
-export default function StudentDashboard() {
+function DemoDashboard() {
   const blocker = readiness.blockers[0];
   // Scenario: the blocker reaches its minimum — computed with the same engine.
   const scenarioLevels = blocker ? { ...levels, [blocker.skill]: blocker.min } : levels;
@@ -119,4 +121,8 @@ export default function StudentDashboard() {
       </div>
     </div>
   );
+}
+
+export default function StudentDashboard() {
+  return <RoleGate role="student" demo={<DemoDashboard />}><MyDashboard /></RoleGate>;
 }

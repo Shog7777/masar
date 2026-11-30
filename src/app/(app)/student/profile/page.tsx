@@ -6,6 +6,8 @@ import { skills, SARA, earnings } from "@/lib/sara";
 import { TYPE_SHORT, WEIGHTS } from "@/lib/scoring";
 import { PAYOUTS, SARA_EVIDENCE } from "@/lib/data";
 import { cn, formatDate, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import MySkills from "@/components/me/MySkills";
 
 const IMPROVE: Record<string, { t: string; h: string; adds: string }[]> = {
   python: [
@@ -19,7 +21,7 @@ const IMPROVE: Record<string, { t: string; h: string; adds: string }[]> = {
   comm: [{ t: "ملخص تنفيذي في مشروعك الحالي", h: "ضمن المشروع", adds: "دليل جديد على «كتابة ملخص تسليم»" }],
 };
 
-export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ skill?: string; view?: string }> }) {
+async function DemoProfilePage({ searchParams }: { searchParams: Promise<{ skill?: string; view?: string }> }) {
   const { skill = "python", view } = await searchParams;
   const cur = skills.find((s) => s.id === skill) ?? skills[0];
   const isPublic = view === "public";
@@ -267,4 +269,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       </div>
     );
   }
+}
+
+export default function Page(props: { searchParams: Promise<{ skill?: string; view?: string }> }) {
+  return <RoleGate role="student" demo={<DemoProfilePage {...props} />}><MySkills /></RoleGate>;
 }
