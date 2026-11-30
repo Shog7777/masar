@@ -32,6 +32,51 @@ void main() {
   gl_FragColor = c;
 }`;
 
+// clouds: lit by the same sun as the ground, so they glow by day and fade to a faint grey at night
+const CLOUD_FRAG = `
+#define PI 3.141592653589793
+uniform sampler2D cloudTexture; uniform vec2 sunPosition; uniform vec2 globeRotation;
+varying vec3 vNormal; varying vec2 vUv;
+float toRad(in float a) { return a * PI / 180.0; }
+vec3 polar(in vec2 c) { float t = toRad(90.0 - c.x); float p = toRad(90.0 - c.y); return vec3(sin(p) * cos(t), cos(p), sin(p) * sin(t)); }
+void main() {
+  float lo = toRad(globeRotation.x); float la = -toRad(globeRotation.y);
+  mat3 rx = mat3(1, 0, 0, 0, cos(la), -sin(la), 0, sin(la), cos(la));
+  mat3 ry = mat3(cos(lo), 0, sin(lo), 0, 1, 0, -sin(lo), 0, cos(lo));
+  float i = dot(normalize(vNormal), normalize(rx * ry * polar(sunPosition)));
+  float day = smoothstep(-0.15, 0.2, i);
+  float a = texture2D(cloudTexture, vUv).a;
+  vec3 col = mix(vec3(0.10, 0.12, 0.22), vec3(1.0), day);
+  gl_FragColor = vec4(col, a * mix(0.12, 0.7, day));
+}`;
+
+/** A cloud map drawn on a canvas: soft blobs gathered in the bands where clouds really form. */
+function cloudCanvas() {
+  const W = 2048, H = 1024, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  // more cloud near the equator (ITCZ) and in the mid-latitude storm tracks, less over the subtropics
+  const band = (lat: number) => 0.35 + 0.65 * Math.max(Math.exp(-((lat / 8) ** 2)), Math.exp(-(((Math.abs(lat) - 52) / 14) ** 2)));
+  const blob = (x: number, y: number, r: number, a: number) => {
+    for (const dx of [0, -W, W]) {
+      const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, r);
+      gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(x + dx - r, y - r, r * 2, r * 2);
+    }
+  };
+  for (let k = 0; k < 1000; k++) {
+    const y = rnd() * H, lat = 90 - (y / H) * 180;
+    if (rnd() > band(lat)) continue;
+    const x = rnd() * W, r = 18 + rnd() * 70;
+    // a cluster: one big puff and a few smaller ones streaked east-west
+    blob(x, y, r, 0.12 + rnd() * 0.16);
+    for (let m = 0; m < 4; m++) blob(x + (rnd() - 0.5) * r * 3, y + (rnd() - 0.5) * r * 0.8, r * (0.3 + rnd() * 0.5), 0.1 + rnd() * 0.14);
+  }
+  return c;
+}
+
 /** Where the sun is overhead right now: [lng, lat]. */
 function sunNow(d = new Date()) {
   const start = Date.UTC(d.getUTCFullYear(), 0, 0);
@@ -66,6 +111,7 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
     let dead = false;
     let ro: ResizeObserver | null = null;
     let sunTimer = 0;
+    let cloudRaf = 0;
     (async () => {
       try {
         const test = document.createElement("canvas");
@@ -152,6 +198,18 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
         size();
         ro = new ResizeObserver(size);
         ro.observe(host.current);
+        // cloud layer just above the ground, drifting slowly eastwards
+        const cloudTex = new THREE.CanvasTexture(cloudCanvas());
+        const cloudMat = new THREE.ShaderMaterial({
+          uniforms: { cloudTexture: { value: cloudTex }, sunPosition: material.uniforms.sunPosition, globeRotation: material.uniforms.globeRotation },
+          vertexShader: VERT, fragmentShader: CLOUD_FRAG, transparent: true, depthWrite: false,
+        });
+        const clouds = new THREE.Mesh(new THREE.SphereGeometry(w.getGlobeRadius() * 1.006, 96, 64), cloudMat);
+        w.scene().add(clouds);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const spin = () => { clouds.rotation.y += 0.00012; cloudRaf = requestAnimationFrame(spin); };
+          spin();
+        }
         sunTimer = window.setInterval(() => material.uniforms.sunPosition.value.set(...sunNow()), 60_000);
         world.current = w;
         setReady(true);
@@ -163,6 +221,7 @@ export default function TravelGlobe({ from, to, p, stage }: { from: Place | null
       dead = true;
       ro?.disconnect();
       window.clearInterval(sunTimer);
+      cancelAnimationFrame(cloudRaf);
       world.current?._destructor();
       world.current = null;
       if (el) el.innerHTML = "";
