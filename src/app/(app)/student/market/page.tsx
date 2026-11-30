@@ -4,6 +4,7 @@ import { Card, Badge, Ring, PageHeader, SkillChip, matchTone } from "@/component
 import { matches } from "@/lib/sara";
 import { SKILLS } from "@/lib/data";
 import { cn, sar, pc } from "@/lib/utils";
+import LiveMarket from "@/components/market/LiveMarket";
 
 const FILTERS = [
   { id: "all", label: "كل المشاريع" },
@@ -23,6 +24,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         title="سوق المشاريع"
         subtitle="مشاريع مدفوعة من شركات. التوافق محسوب لأنسب دور لكِ، والشروط الأساسية لا تعوّضها مهارات أخرى."
       />
+      <LiveMarket />
+      <h2 className="mb-3 text-[15px] font-semibold text-muted">أمثلة توضيحية <span className="text-[12px] font-normal text-faint">· بيانات تجريبية لشرح طريقة التوافق</span></h2>
       <div className="mb-5 flex flex-wrap gap-2">
         {FILTERS.map((x) => (
           <Link key={x.id} href={`?f=${x.id}`} className={cn("rounded-full border px-3.5 py-1.5 text-[13px] transition",

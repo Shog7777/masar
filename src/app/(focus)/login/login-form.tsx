@@ -57,7 +57,7 @@ export function LoginForm() {
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
       <aside className="atlas-night relative hidden overflow-hidden p-10 lg:flex lg:flex-col">
         <div className="atlas-contours pointer-events-none absolute inset-0 opacity-70" />
-        <Link href="/" className="relative"><Logo light /></Link>
+        <div className="relative"><Logo light /></div>
         <div className="relative mt-auto max-w-md">
           <h1 className="font-display text-[34px] font-bold leading-tight text-white">طريقك من التعلّم إلى أول مشروع حقيقي</h1>
           <p className="mt-3 text-[15px] leading-7 text-[#B9BEDD]">حساب واحد يحفظ دروسك وجلسات غرفة الدراسة ورحلاتك حول العالم، ويوصلك بزملاء يذاكرون نفس موادك.</p>
@@ -66,7 +66,7 @@ export function LoginForm() {
 
       <main className="flex items-center justify-center bg-bg px-4 py-10">
         <div className="w-full max-w-[420px]">
-          <Link href="/" className="mb-8 block lg:hidden"><Logo /></Link>
+          <div className="mb-8 lg:hidden"><Logo /></div>
           {!cloudEnabled ? (
             <p className="rounded-card border border-line bg-surface p-5 text-[14px] text-muted">الحسابات غير مفعّلة في هذه النسخة بعد. <Link href="/student" className="text-primary hover:underline">جرّب المنصة بدون حساب</Link></p>
           ) : sent ? (

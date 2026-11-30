@@ -104,3 +104,11 @@ export function Account({ demo }: { demo: { i: string; c: string; n: string; d: 
     </div>
   );
 }
+
+/** The real page for a signed-in account of this role; the demo page for everyone else (and when accounts are off). */
+export function RoleGate({ role, children, demo }: { role: Role; children: React.ReactNode; demo: React.ReactNode }) {
+  const { ready, profile } = useAuth();
+  if (!cloudEnabled) return <>{demo}</>;
+  if (!ready) return <p className="py-10 text-center text-[14px] text-muted">جارٍ التحميل…</p>;
+  return <>{profile?.role === role ? children : demo}</>;
+}

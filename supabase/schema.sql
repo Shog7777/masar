@@ -1,4 +1,5 @@
 -- «مسلك» MASLAK database. Run once in Supabase: SQL Editor -> New query -> paste -> Run.
+-- The project market (projects, applications) is in market.sql: run it after this file.
 -- Every table has Row Level Security: the browser only uses the public (anon) key, and these rules
 -- decide what each signed-in person may read or write. No video or image is ever stored.
 
