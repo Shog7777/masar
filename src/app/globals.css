@@ -204,3 +204,9 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: 0; }
   .rise, .pulse-dot, .jr-ping, .jr-preview, .hub-link, .hub-pulse, .hub-node, .route-draw, .node-pop { animation: none; }
   .globe-loader { animation-duration: 3s; }
 }
+
+/* Country dioramas: place names over the island */
+.dio-label { transform: translateY(-50%); font-family: var(--font-sans); font-size: 12px; font-weight: 700; white-space: nowrap;
+  color: #0B1030; background: rgb(255 255 255 / 0.88); border-radius: 999px; padding: 2px 10px; box-shadow: 0 4px 14px -6px rgb(11 16 48 / 0.5); }
+.dio-label.dio-locked { color: #6A6F8E; background: rgb(255 255 255 / 0.55); }
+.dio-label.dio-locked::before { content: "🔒 "; }

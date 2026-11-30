@@ -149,8 +149,9 @@ export default function StudyTravel() {
             <p className="mt-1 text-[13px] text-[#A9AFD6]">
               <span className="num">{fmtKm(landed.km)}</span> و<span className="num">{fmtH(landed.hours)}</span> من المذاكرة المركّزة. أُضيف وسام {landed.to.country || "المدينة"}.
             </p>
-            <div className="mt-4 flex justify-center gap-2">
-              <Button variant="earn" onClick={next}>اختر رحلتك التالية</Button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Button variant="earn" href={`/student/study-world/country/${landed.to.countryCode}`}>استكشف {landed.to.country || landed.to.name}</Button>
+              <Button variant="secondary" onClick={next}>اختر رحلتك التالية</Button>
             </div>
           </div>
         )}
@@ -165,14 +166,14 @@ export default function StudyTravel() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <CardHeader title="أوسمة الدول" subtitle="وسام لكل دولة تصلها" icon={<Flag className="size-4" />} />
+          <CardHeader title="أوسمة الدول" subtitle="اضغط وسامًا لتستكشف الدولة" icon={<Flag className="size-4" />} action={<Link href="/student/study-world/passport" className="text-[13px] font-medium text-primary hover:underline">افتح جوازك</Link>} />
           <div className="flex flex-wrap gap-3 p-5">
             {myBadges.length === 0 && <p className="text-[13px] text-muted">لا أوسمة بعد. أكمل رحلتك الأولى.</p>}
             {myBadges.map((b) => (
-              <div key={b.code} className="flex flex-col items-center gap-1" title={b.country}>
-                <div className="grid size-14 place-items-center rounded-full border-2 border-earn text-[15px] font-black text-earn">{b.code}</div>
+              <Link key={b.code} href={`/student/study-world/country/${b.code}`} className="group flex flex-col items-center gap-1" title={`استكشف ${b.country}`}>
+                <div className="grid size-14 place-items-center rounded-full border-2 border-earn text-[15px] font-black text-earn transition group-hover:scale-105 group-hover:bg-earn-soft">{b.code}</div>
                 <span className="max-w-16 truncate text-[11px] text-muted">{b.country}</span>
-              </div>
+              </Link>
             ))}
           </div>
         </Card>
