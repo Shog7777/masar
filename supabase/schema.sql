@@ -122,5 +122,12 @@ create policy "eval: own insert" on public.eval_runs for insert with check (user
 drop policy if exists "eval: own delete" on public.eval_runs;
 create policy "eval: own delete" on public.eval_runs for delete using (user_id = auth.uid());
 
+-- ---------- API access (Row Level Security above still decides which rows) ----------
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.user_data, public.match_cards,
+  public.match_requests, public.eval_runs to authenticated;
+revoke all on public.profiles, public.user_data, public.match_cards, public.match_requests, public.eval_runs from anon;
+grant execute on function public.is_supervisor() to authenticated;
+
 -- To make someone a supervisor (e.g. Eng. Murad), after they sign up, run once with their email:
 --   update public.profiles set role = 'supervisor' where id = (select id from auth.users where email = 'their@email');
