@@ -3,8 +3,10 @@ import { Card, CardHeader, Badge, Button, PageHeader, Stat } from "@/components/
 import { PAYOUTS, PLATFORM_FEE } from "@/lib/data";
 import { earnings } from "@/lib/sara";
 import { formatDate, sar, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import MyProjects from "@/components/me/MyProjects";
 
-export default function EarningsPage() {
+function DemoEarningsPage() {
   const held = 3500 * 0.25;
   return (
     <div>
@@ -40,4 +42,8 @@ export default function EarningsPage() {
       <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> النموذج الأولي لا يتضمن دفعًا حقيقيًا. الأرباح قابلة للسحب بعد قبول المرحلة وانتهاء فترة الاعتراض (3 أيام).</p>
     </div>
   );
+}
+
+export default function Page() {
+  return <RoleGate role="student" demo={<DemoEarningsPage />}><MyProjects view="earnings" /></RoleGate>;
 }

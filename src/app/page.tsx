@@ -146,7 +146,7 @@ export default function Landing() {
       <footer className="border-t border-white/5 py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-[13px] text-faint md:px-8">
           <Logo light />
-          <span className="num">© 2026 مسلك</span>
+          <span className="flex items-center gap-4"><Link href="/privacy" className="hover:text-white">الخصوصية</Link><span className="num">© 2026 مسلك</span></span>
         </div>
       </footer>
     </div>

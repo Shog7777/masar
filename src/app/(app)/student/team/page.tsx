@@ -3,8 +3,10 @@ import { Card, CardHeader, Badge, Button, PageHeader, Avatar, StrengthBadge, Fol
 import { PROJECTS, SKILLS, type SkillId } from "@/lib/data";
 import { formTeam, levelsOf, strengthsOf, RANK_WEIGHTS } from "@/lib/scoring";
 import { cn, sar, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import MyProjects from "@/components/me/MyProjects";
 
-export default function TeamPage() {
+function DemoTeamPage() {
   const p = PROJECTS.find((x) => x.id === "sales-dashboard")!;
   const team = formTeam(p);
   const members = team.filter((t) => t.pick).map((t) => ({ ...t, lv: levelsOf(t.pick!.student), st: strengthsOf(t.pick!.student) }));
@@ -155,4 +157,8 @@ export default function TeamPage() {
       </div>
     </div>
   );
+}
+
+export default function Page() {
+  return <RoleGate role="student" demo={<DemoTeamPage />}><MyProjects view="team" /></RoleGate>;
 }

@@ -86,3 +86,13 @@ create trigger applications_keep before update on public.applications for each r
 grant select on public.projects to anon;
 grant select, insert, update, delete on public.projects, public.applications to authenticated;
 revoke all on public.applications from anon;
+
+-- a student keeps seeing a project she applied to, even after the company closes it
+create or replace function public.applied_to(p uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.applications where project_id = p and student_id = auth.uid());
+$$;
+grant execute on function public.applied_to(uuid) to authenticated;
+drop policy if exists "projects: open ones are public" on public.projects;
+create policy "projects: open ones are public" on public.projects for select
+  using (status = 'open' or company_id = auth.uid() or public.applied_to(id));

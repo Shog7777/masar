@@ -130,6 +130,7 @@ export function LoginForm() {
                 </button>
               </p>
               <p className="mt-3 text-center text-[12px] text-faint"><Link href="/student" className="hover:underline">أو جرّب المنصة ببيانات تجريبية</Link></p>
+              <p className="mt-2 text-center text-[12px] text-faint">بإنشاء حساب توافق على <Link href="/privacy" className="underline hover:text-ink">سياسة الخصوصية</Link>.</p>
             </>
           )}
         </div>

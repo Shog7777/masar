@@ -6,8 +6,10 @@ import { TwinRadar } from "./readiness-radar";
 import { skills, readiness, matches, HISTORY, PREV_LEVELS, recentEvidence } from "@/lib/sara";
 import { TYPE_SHORT } from "@/lib/scoring";
 import { formatDate, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import MyReadiness from "@/components/me/MyReadiness";
 
-export default function TwinPage() {
+function DemoTwinPage() {
   const deltas = skills.map((s) => ({ ...s, d: s.level - PREV_LEVELS[s.id] }));
   const strong = [...skills].sort((a, b) => b.level - a.level).slice(0, 3);
   const gaps = readiness.rows.filter((r) => !r.met).sort((a, b) => Number(b.critical) - Number(a.critical) || a.ratio - b.ratio).slice(0, 3);
@@ -152,4 +154,8 @@ export default function TwinPage() {
       </Fold>
     </div>
   );
+}
+
+export default function Page() {
+  return <RoleGate role="student" demo={<DemoTwinPage />}><MyReadiness /></RoleGate>;
 }
