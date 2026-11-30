@@ -1,5 +1,5 @@
 import { ShieldAlert, UserCog, CheckCircle2, Sparkles, Info } from "lucide-react";
-import { Card, CardHeader, Badge, Button, PageHeader, Avatar, StrengthBadge } from "@/components/ui";
+import { Card, CardHeader, Badge, Button, PageHeader, Avatar, StrengthBadge, Fold } from "@/components/ui";
 import { PROJECTS, SKILLS, type SkillId } from "@/lib/data";
 import { formTeam, levelsOf, strengthsOf, RANK_WEIGHTS } from "@/lib/scoring";
 import { cn, sar, pc } from "@/lib/utils";
@@ -76,8 +76,7 @@ export default function TeamPage() {
       <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted"><Info className="size-3.5" /> درجة الترتيب = توافق الدور × {pc(RANK_WEIGHTS.fit * 100)} + الالتزام بالمواعيد × {pc(RANK_WEIGHTS.reliability * 100)}</p>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <Card>
-          <CardHeader title="تغطية مهارات المشروع" subtitle="أعلى مستوى في الفريق لكل مهارة مقابل أعلى مستوى مستهدف" />
+        <Fold className="self-start" title={<>تغطية مهارات المشروع · <span className="num">{coverage.filter((c) => c.covered).length}</span>/<span className="num">{coverage.length}</span> مغطاة</>}>
           <div className="overflow-x-auto p-5">
             <table className="w-full text-[13px]">
               <thead>
@@ -112,7 +111,7 @@ export default function TeamPage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </Fold>
 
         <div className="space-y-6">
           <Card>

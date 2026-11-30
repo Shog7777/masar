@@ -201,3 +201,17 @@ export function Stat({ label, value, sub, tone, icon }: { label: string; value: 
 export function DemoNote({ children }: { children: React.ReactNode }) {
   return <p className="text-[11px] text-faint">بيانات تجريبية · {children}</p>;
 }
+
+/** Secondary content, closed by default: the page shows the essentials, details are one click away. */
+export function Fold({ title, hint = "عرض", children, className }: { title: React.ReactNode; hint?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <details className={cn("group rounded-card border border-line bg-surface shadow-soft", className)}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-[15px] font-semibold text-ink">
+        <span className="flex items-center gap-2">{title}</span>
+        <span className="text-[12px] font-normal text-primary group-open:hidden">{hint}</span>
+        <span className="hidden text-[12px] font-normal text-faint group-open:inline">إخفاء</span>
+      </summary>
+      <div className="border-t border-line">{children}</div>
+    </details>
+  );
+}
