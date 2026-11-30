@@ -52,9 +52,11 @@ const ADMIN_NAV: Item[] = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const signedIn = Boolean(useAuth().session);
+  const auth = useAuth();
+  const signedIn = Boolean(auth.session);
+  const realCompany = auth.profile?.role === "company";
   const role = path.startsWith("/company") ? "company" : path.startsWith("/admin") ? "admin" : "student";
-  const groups: Group[] = role === "company" ? [{ items: COMPANY_NAV }] : role === "admin" ? [{ items: ADMIN_NAV }] : STUDENT_NAV;
+  const groups: Group[] = role === "company" ? [{ items: realCompany ? COMPANY_NAV.slice(0, 2) : COMPANY_NAV }] : role === "admin" ? [{ items: ADMIN_NAV }] : STUDENT_NAV;
   const nav = groups.flatMap((g) => g.items);
   const active = (href: string) => (["/student", "/company", "/admin"].includes(href) ? path === href : path.startsWith(href));
   const ROLES = [

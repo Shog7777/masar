@@ -4,13 +4,15 @@ import { Card, CardHeader, Badge, Button, PageHeader, Progress, Avatar, Stat } f
 import { PROJECTS } from "@/lib/data";
 import { formTeam } from "@/lib/scoring";
 import { sar, pc } from "@/lib/utils";
+import { RoleGate } from "@/components/account";
+import CompanyHome from "@/components/market/CompanyHome";
 
 const MY_PROJECTS = [
   { id: "sales-dashboard", status: "قيد التنفيذ", progress: 55, stage: "المرحلة 2 من 3 · تسليم 30 سبتمبر" },
   { id: "inventory", title: "تحليل حركة المخزون", status: "مسودة", progress: 0, stage: "بانتظار النشر" },
 ];
 
-export default function CompanyDashboard() {
+function DemoDashboard() {
   const p = PROJECTS.find((x) => x.id === "sales-dashboard")!;
   const team = formTeam(p).filter((t) => t.pick);
   return (
@@ -59,4 +61,8 @@ export default function CompanyDashboard() {
       </div>
     </div>
   );
+}
+
+export default function CompanyDashboard() {
+  return <RoleGate role="company" demo={<DemoDashboard />}><CompanyHome /></RoleGate>;
 }
