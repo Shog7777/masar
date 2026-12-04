@@ -1,3 +1,22 @@
+# MASLK (مسلك): AI smart study room
+
+Samsung Innovation Campus, AI Capstone, Group 19. Live site: **https://maslak-ai.vercel.app** · study room: https://maslak-ai.vercel.app/student/study-room
+
+The study room uses the laptop camera to estimate whether a student is focused, using the phone, distracted or drowsy, and plays the student's own alert sound. The camera is optional and every model runs in the browser: no video or image leaves the device.
+
+| Part | Where |
+|---|---|
+| Camera pipeline (MediaPipe landmarks, eye-state CNN + PERCLOS, YOLO11n phone detector, focus Random Forest, study-room rules) | `src/lib/vision/` |
+| Study-room page, alerts, session history, evaluation mode | `src/components/StudyRoom.tsx`, `src/lib/focusAlert.ts`, `src/lib/evalReport.ts` |
+| Exported models used by the browser | `public/models/` |
+| Accounts and database rules (Supabase) | `src/lib/cloud/`, `supabase/` |
+
+Training and evaluation of the models: https://github.com/JoudAlkuraythi/maslak-focus-evaluation · data cleaning and EDA: https://github.com/heshay/capstone-data
+
+Run: `npm ci`, then `npm run dev`, and open http://localhost:3000/student/study-room. Tests: `node --test` on the `*.test.ts` files (the browser port is checked against the Python models with fixtures).
+
+---
+
 # مسلك — نموذج أولي
 
 منصة تحوّل تعلّم الطالب إلى مهارات مثبتة بالأدلة، وتطابقه مع مشاريع شركات مدفوعة. نموذج أولي عربي (RTL) ببيانات وهمية.
